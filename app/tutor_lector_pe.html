@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Corpus Lector PE · Tutor Inteligente Adaptativo (3.° Secundaria)</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --surface: #ffffff;
+    --surface-soft: #faf8f4;
+    --ink: #1e293b;
+    --muted: #5b6778;
+    --border: #e5e0d5;
+    --uni: #7a1228;
+    --uni-dark: #590c1d;
+    --uni-soft: #fdf2f4;
+    --teal: #0e7c61;
+    --teal-soft: #ecfdf5;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --indigo: #3730a3;
+    --indigo-soft: #eef2ff;
+    --danger: #b91c1c;
+    --danger-soft: #fef2f2;
+    --shadow: 0 10px 28px rgba(30, 41, 59, 0.06);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--uni-dark), var(--uni));
+    color: #fff;
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 4px 16px rgba(89, 12, 29, 0.22);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: 0.5px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    opacity: 0.88;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .pill-status {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.24);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .toggle-btn {
+    background: #fff;
+    color: var(--uni-dark);
+    border: none;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+  }
+  .toggle-btn:hover { transform: translateY(-1px); }
+  .toggle-btn.active {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  /* Layout */
+  .app-shell {
+    max-width: 1240px;
+    margin: 26px auto;
+    padding: 0 20px 48px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .app-shell.with-researcher {
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .app-shell.with-researcher { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+  }
+
+  /* Progress & chips */
+  .progress-wrap {
+    margin-bottom: 20px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .progress-track {
+    height: 9px;
+    background: #ebe6db;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--uni), var(--teal));
+    width: 0%;
+    transition: width 0.35s ease;
+  }
+
+  .tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .tag-skill-0 { background: var(--indigo-soft); color: var(--indigo); }
+  .tag-skill-1 { background: var(--teal-soft); color: var(--teal); }
+  .tag-skill-2 { background: var(--uni-soft); color: var(--uni); }
+  .tag-level-0 { background: #ecfeff; color: #0e7490; }
+  .tag-level-1 { background: #f1f5f9; color: #334155; }
+  .tag-level-2 { background: var(--amber-soft); color: var(--amber); }
+  .tag-shield { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+
+  /* Reading passage box */
+  .reading-box {
+    background: var(--surface-soft);
+    border-left: 4px solid var(--uni);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 14px 0 22px;
+  }
+  .reading-title {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--uni-dark);
+  }
+  .reading-author {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .reading-text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: #242b35;
+    margin: 0;
+  }
+  .scaffold-box {
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #ecfeff;
+    border: 1px solid #a5f3fc;
+    color: #155e75;
+    font-size: 13.5px;
+  }
+
+  /* Question & options */
+  .question-prompt {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .options-list {
+    display: grid;
+    gap: 10px;
+  }
+  .option-btn {
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--uni);
+    background: var(--uni-soft);
+    transform: translateX(2px);
+  }
+  .option-btn:disabled { cursor: default; }
+  .option-letter {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: #f1ede4;
+    color: var(--uni-dark);
+    font-weight: 800;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .option-btn.correct {
+    border-color: var(--teal);
+    background: var(--teal-soft);
+  }
+  .option-btn.correct .option-letter {
+    background: var(--teal);
+    color: #fff;
+  }
+  .option-btn.wrong {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+  .option-btn.wrong .option-letter {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .feedback-banner {
+    margin-top: 18px;
+    padding: 15px 18px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    display: none;
+  }
+  .feedback-banner.show { display: block; }
+  .feedback-banner.ok {
+    background: var(--teal-soft);
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+  }
+  .feedback-banner.err {
+    background: var(--amber-soft);
+    border: 1px solid #fde68a;
+    color: #92400e;
+  }
+
+  /* Buttons */
+  .actions-bar {
+    margin-top: 22px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--uni);
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .btn-primary:hover { background: var(--uni-dark); transform: translateY(-1px); }
+  .btn-secondary {
+    background: #fff;
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    padding: 11px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: var(--surface-soft); }
+
+  /* Form controls */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 14.5px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .consent-box {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  /* Researcher Panel */
+  .researcher-panel {
+    display: none;
+    position: sticky;
+    top: 86px;
+  }
+  .app-shell.with-researcher .researcher-panel { display: block; }
+  .r-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--uni-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .r-subtitle {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    font-weight: 700;
+    margin: 16px 0 8px;
+  }
+  .skill-meter {
+    margin-bottom: 10px;
+  }
+  .skill-meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .meter-track {
+    height: 10px;
+    background: #ede9df;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .meter-bar {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .m0 { background: var(--indigo); }
+  .m1 { background: var(--teal); }
+  .m2 { background: var(--uni); }
+
+  .kv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .kv-box {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .kv-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .kv-val { font-size: 14px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    margin-top: 6px;
+  }
+  .mini-table th, .mini-table td {
+    padding: 6px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .mini-table th { color: var(--muted); font-weight: 700; }
+  .mini-table tr.selected-row { background: var(--teal-soft); font-weight: 700; }
+
+  /* Summary metrics */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+  }
+  .stat-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-card .big {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--uni);
+  }
+  .stat-card .lbl {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">PE</div>
+    <div>
+      <h1>Corpus Lector PE · Tutor Inteligente Adaptativo</h1>
+      <p>Comprensión Lectora en Literatura Peruana · 3.° de Secundaria · FIIS–UNI</p>
+    </div>
+  </div>
+  <div class="header-controls">
+    <span class="pill-status" id="stagePill">Inicio de sesión</span>
+    <button class="toggle-btn" id="researcherToggle" onclick="toggleResearcher()">Modo Investigador (PPO + IRT)</button>
+  </div>
+</header>
+
+<main class="app-shell" id="appShell">
+
+  <!-- MAIN STUDENT INTERACTION COLUMN -->
+  <section class="card" id="mainCard">
+
+    <!-- VIEW 0: ONBOARDING -->
+    <div id="viewWelcome">
+      <div class="tags-row">
+        <span class="tag tag-skill-2">Prototipo Fase B · Aula Escolar</span>
+        <span class="tag tag-skill-1">Motor S12_BayesianIRT_Pretest9</span>
+        <span class="tag tag-skill-0">Sin datos personales (Código anónimo)</span>
+      </div>
+      <h2 style="margin: 6px 0 10px; font-size: 24px; color: var(--uni-dark);">Bienvenido(a) a tu sesión de lectura adaptativa</h2>
+      <p style="color: var(--muted); margin-top: 0;">
+        Leerás fragmentos breves de autores peruanos y responderás preguntas de comprensión <strong>literal</strong>, <strong>inferencial</strong> y <strong>crítica</strong>.
+        El tutor ajusta automáticamente la dificultad y el nivel de apoyo de cada lectura según tus respuestas, para que siempre practiques en tu nivel ideal.
+      </p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="studentCode">Código anónimo del estudiante</label>
+          <input id="studentCode" type="text" value="EST-3A-014" placeholder="Ej. EST-3A-014" />
+        </div>
+        <div class="field">
+          <label for="sectionSelect">Sección / Grupo de estudio</label>
+          <select id="sectionSelect">
+            <option value="3A-EXP">3.° A — Grupo Experimental (Tutor Adaptativo STIA)</option>
+            <option value="3B-EXP">3.° B — Grupo Experimental (Tutor Adaptativo STIA)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="consent-box">
+        <input type="checkbox" id="assentCheck" checked style="margin-top: 3px; width: 18px; height: 18px;" />
+        <label for="assentCheck" style="cursor: pointer;">
+          <strong>Asentimiento informado:</strong> Entiendo que esta actividad forma parte de un estudio educativo de la UNI sobre comprensión lectora. Mis respuestas se guardan solo con mi código anónimo y no afectan mi nota bimestral.
+        </label>
+      </div>
+
+      <div class="actions-bar">
+        <button class="btn-secondary" onclick="toggleResearcher()">Ver motor PPO + IRT en vivo</button>
+        <button class="btn-primary" onclick="startPretest()">Comenzar diagnóstico inicial (9 preguntas breves) &rarr;</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: PRETEST + ADAPTIVE SESSION -->
+    <div id="viewActivity" class="hidden">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progressLabel">Etapa</span>
+          <span id="progressCount">0 / 0</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="tags-row" id="activityTags"></div>
+
+      <div class="reading-box">
+        <h3 class="reading-title" id="readingTitle"></h3>
+        <p class="reading-author" id="readingAuthor"></p>
+        <p class="reading-text" id="readingText"></p>
+        <div class="scaffold-box hidden" id="scaffoldBox"></div>
+      </div>
+
+      <p class="question-prompt" id="questionPrompt"></p>
+      <div class="options-list" id="optionsList"></div>
+
+      <div class="feedback-banner" id="feedbackBanner"></div>
+
+      <div class="actions-bar">
+        <button class="btn-primary hidden" id="nextBtn" onclick="nextStep()">Continuar &rarr;</button>
+      </div>
+    </div>
+
+    <!-- VIEW 2: FINAL REPORT -->
+    <div id="viewSummary" class="hidden">
+      <div class="tags-row">
+        <span class="tag tag-skill-1">Sesión completada</span>
+        <span class="tag tag-skill-2" id="summaryStudentTag"></span>
+      </div>
+      <h2 style="margin: 6px 0 8px; font-size: 24px; color: var(--uni-dark);">Resumen de tu progreso lector</h2>
+      <p style="color: var(--muted); margin-top: 0;">
+        Comparación de tu perfil estimado al terminar el diagnóstico inicial frente al cierre de la práctica adaptativa con literatura peruana.
+      </p>
+
+      <div class="summary-grid" id="summaryStats"></div>
+
+      <div class="card" style="background: var(--surface-soft); box-shadow: none; padding: 18px 20px; margin-bottom: 18px;">
+        <h4 style="margin: 0 0 12px; color: var(--uni-dark);">Evolución por competencia lectora (CNEB)</h4>
+        <div id="summarySkills"></div>
+      </div>
+
+      <h4 style="margin: 16px 0 8px; color: var(--uni-dark);">Bitácora auditable de decisiones del tutor (para análisis Fase B)</h4>
+      <div style="overflow-x: auto;">
+        <table class="mini-table" id="summaryLogTable" style="font-size: 12.5px;"></table>
+      </div>
+
+      <div class="actions-bar">
+        <button class="btn-secondary" onclick="exportCSV()">Descargar bitácora CSV (ANCOVA)</button>
+        <button class="btn-secondary" onclick="exportJSON()">Descargar JSON</button>
+        <button class="btn-primary" onclick="location.reload()">Nueva sesión</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- RESEARCHER / PROFESSOR LIVE TELEMETRY COLUMN -->
+  <aside class="card researcher-panel" id="researcherPanel">
+    <div class="r-title">
+      <span>Telemetría del Motor STIA (S12)</span>
+      <span class="tag tag-skill-1" style="font-size: 11px;">Sin Oráculo &theta;*</span>
+    </div>
+
+    <div class="r-subtitle">Estimador Bayesiano IRT-3PL (Fisher)</div>
+    <div class="skill-meter">
+      <div class="skill-meter-top"><span>Literal (&theta;&#770;<sub>1</sub>)</span><span id="th0Val">0.500 (&sigma;&sup2;=0.100)</span></div>
+      <div class="meter-track"><div class="meter-bar m0" id="th0Bar" style="width: 50%"></div></div>
+    </div>
+    <div class="skill-meter">
+      <div class="skill-meter-top"><span>Inferencial (&theta;&#770;<sub>2</sub>)</span><span id="th1Val">0.500 (&sigma;&sup2;=0.100)</span></div>
+      <div class="meter-track"><div class="meter-bar m1" id="th1Bar" style="width: 50%"></div></div>
+    </div>
+    <div class="skill-meter">
+      <div class="skill-meter-top"><span>Crítica (&theta;&#770;<sub>3</sub>)</span><span id="th2Val">0.500 (&sigma;&sup2;=0.100)</span></div>
+      <div class="meter-track"><div class="meter-bar m2" id="th2Bar" style="width: 50%"></div></div>
+    </div>
+
+    <div class="r-subtitle">Seguridad Pedagógica (CMDP Shield) &amp; Pesos PPO</div>
+    <div class="kv-grid">
+      <div class="kv-box">
+        <div class="kv-label">Racha de errores</div>
+        <div class="kv-val" id="streakVal">0 / 4</div>
+      </div>
+      <div class="kv-box">
+        <div class="kv-label">Escudo CMDP</div>
+        <div class="kv-val" id="shieldVal" style="color: var(--teal);">Inactivo</div>
+      </div>
+      <div class="kv-box">
+        <div class="kv-label">w_a[abs_gap] (S12)</div>
+        <div class="kv-val">-1.5728</div>
+      </div>
+      <div class="kv-box">
+        <div class="kv-label">w_a[zpd_hit] (S12)</div>
+        <div class="kv-val">+1.0297</div>
+      </div>
+    </div>
+
+    <div class="r-subtitle">Ranking PPO de acciones candidatas (texto &times; nivel)</div>
+    <div style="font-size: 11.5px; color: var(--muted); margin-bottom: 6px;">
+      Política congelada <code>policy_s12_frozen.json</code>: elige <code>argmax_a w_a &middot; &Phi;(s,a)</code> en tiempo real.
+    </div>
+    <table class="mini-table" id="policyTable">
+      <thead>
+        <tr><th>Lectura / Nivel</th><th>|&theta;&#770;-b|</th><th>ZPD</th><th>Logit</th></tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="4" style="color: var(--muted);">Completa el diagnóstico inicial para activar la selección PPO.</td></tr>
+      </tbody>
+    </table>
+  </aside>
+
+</main>
+
+<script>
+// ============================================================================
+// 1. FROZEN POLICY WEIGHTS FROM SEMANA 12 (data/results/policy_s12_frozen.json)
+// ============================================================================
+const POLICY_S12 = {
+  variant: "S12_BayesianIRT_Pretest9",
+  wa: [-1.5728464403914388, 1.0296721979880603],
+  action_mean: [0.9709166202108596, 0.32011],
+  action_std: [0.2358004384989947, 0.14413931960279108],
+  c_guess: 0.25,
+  zpd_half_width: 0.5,
+  level_shift: [-0.5, 0.0, 0.5]
+};
+
+const SKILL_NAMES = ["Comprensión Literal", "Comprensión Inferencial", "Comprensión Crítica"];
+const LEVEL_NAMES = ["Nivel 0 · Apoyo guiado", "Nivel 1 · Estándar", "Nivel 2 · Desafío crítico"];
+
+// ============================================================================
+// 2. DIAGNOSTIC PRETEST (9 CALIBRATED ITEMS: 3 PER SKILL AT b = 0.20, 0.50, 0.80)
+// ============================================================================
+const PRETEST_ITEMS = [
+  // Skill 0: Literal
+  {
+    id: "PRE-L1", skill: 0, a: 1.7, b: 0.20,
+    title: "El Caballero Carmelo (fragmento breve)",
+    author: "Abraham Valdelomar (Pisco, 1913)",
+    text: "Una tarde, después del almuerzo, llegó mi hermano mayor Roberto trayendo regalos para todos desde su largo viaje. Para mi padre trajo un gallo esbelto, magro, musculoso y austero, de afilada cabeza roja y cresta encendida, al que llamamos el Carmelo.",
+    question: "¿Quién trajo al gallo Carmelo y para quién era el obsequio?",
+    options: [
+      "Lo trajo el hermano mayor Roberto como regalo para el padre.",
+      "Lo compró el padre en la plaza de Pisco para Roberto.",
+      "Lo regaló un vecino del puerto para los hermanos menores.",
+      "Lo encontró la madre en el patio antes del almuerzo."
+    ],
+    answer: 0,
+    explain: "El texto indica literalmente que el hermano mayor Roberto trajo al Carmelo como regalo para su padre."
+  },
+  {
+    id: "PRE-L2", skill: 0, a: 1.7, b: 0.50,
+    title: "Tradiciones Peruanas: Al rincón, quita calzón",
+    author: "Ricardo Palma (Lima, s. XIX)",
+    text: "En tiempos coloniales, el obispo Chávez de la Rosa visitó el seminario de Arequipa para comprobar el aprovechamiento de los jóvenes. Al notar que el maestro no había explicado bien la lección de latín, interrogó directamente a los alumnos y envió al rincón a quienes no respondían con precisión.",
+    question: "¿Qué motivó que el obispo interrogara directamente a los estudiantes del seminario?",
+    options: [
+      "Notó que el maestro no había explicado adecuadamente la lección de latín.",
+      "Quería elegir al estudiante con mejor caligrafía para un viaje a Lima.",
+      "El rector le pidió clausurar las clases de latín esa misma mañana.",
+      "Los alumnos solicitaron cambiar de profesor de gramática."
+    ],
+    answer: 0,
+    explain: "De forma explícita, el fragmento señala que el obispo intervino al notar que el maestro no había explicado bien la lección de latín."
+  },
+  {
+    id: "PRE-L3", skill: 0, a: 1.7, b: 0.80,
+    title: "Los ríos profundos (fragmento)",
+    author: "José María Arguedas (Andahuaylas, 1958)",
+    text: "Al tocar las piedras del muro incaico de la calle Hatunrumiyoc, Ernesto sentía que las junturas parecían hervir suavemente bajo la luz del atardecer. A diferencia de los balcones coloniales que se alzaban encima, aquellos bloques oscuros conservaban un pulso antiguo que unía el río y la montaña.",
+    question: "¿Qué contraste físico describe directamente el narrador en la calle Hatunrumiyoc?",
+    options: [
+      "El muro incaico de bloques oscuros frente a los balcones coloniales levantados encima.",
+      "Las casas modernas de cemento frente a las plazas de adobe del valle.",
+      "El puente colgante sobre el río frente a la torre de la catedral.",
+      "Los patios silenciosos del internado frente al mercado dominical."
+    ],
+    answer: 0,
+    explain: "El fragmento contrapone literalmente los bloques oscuros del muro incaico con los balcones coloniales que se alzan sobre él."
+  },
+  // Skill 1: Inferencial
+  {
+    id: "PRE-I1", skill: 1, a: 1.7, b: 0.20,
+    title: "Paco Yunque (fragmento)",
+    author: "César Vallejo (1931)",
+    text: "Cuando el profesor preguntó quién había hecho el ejercicio, Humberto Grieve entregó la hoja arrancada del cuaderno de Paco como si fuera suya. Paco bajó la cabeza y guardó silencio mientras toda la clase aplaudía al hijo del patrón.",
+    question: "¿Por qué se deduce que Paco Yunque decide guardar silencio frente al abuso de Humberto?",
+    options: [
+      "Porque siente temor e indefensión ante el poder social y escolar de la familia Grieve.",
+      "Porque había olvidado por completo qué había escrito en su cuaderno.",
+      "Porque quería regalarle voluntariamente su tarea a su mejor amigo.",
+      "Porque el profesor le había prohibido hablar durante todo el bimestre."
+    ],
+    answer: 0,
+    explain: "El gesto de bajar la cabeza y la mención al 'hijo del patrón' permiten inferir miedo y asimetría de poder."
+  },
+  {
+    id: "PRE-I2", skill: 1, a: 1.7, b: 0.50,
+    title: "Los gallinazos sin plumas (fragmento)",
+    author: "Julio Ramón Ribeyro (Lima, 1955)",
+    text: "A las seis de la mañana, Efraín y Enrique ya caminaban entre la neblina hacia el muladar con sus cubos oxidados, mientras don Santos vigilaba desde el corralón que Pascual, el cerdo, no dejara de gruñir por alimento.",
+    question: "¿Qué relación implícita refleja la actitud de don Santos hacia los niños y hacia el cerdo Pascual?",
+    options: [
+      "Prioriza el beneficio económico que representa el cerdo por encima del bienestar de sus nietos.",
+      "Considera que caminar entre la neblina fortalece la salud física de los niños.",
+      "Confía en que Pascual protegerá el corralón de los ladrones nocturnos.",
+      "Planea regalar el cerdo a los vecinos cuando termine el invierno."
+    ],
+    answer: 0,
+    explain: "Se infiere que la explotación infantil nace de anteponer la ganancia del animal al cuidado de los niños."
+  },
+  {
+    id: "PRE-I3", skill: 1, a: 1.7, b: 0.80,
+    title: "El mundo es ancho y ajeno (fragmento)",
+    author: "Ciro Alegría (1941)",
+    text: "Rosendo Maqui contempló desde la loma los sembríos de trigo de Rumi y supo que los papeles sellados que traía el tinterillo pesaban más en los juzgados de la ciudad que tres generaciones de surcos y cosechas.",
+    question: "¿Qué conflicto estructural insinúa la reflexión de Rosendo Maqui?",
+    options: [
+      "La desprotección jurídica de la comunidad campesina frente a trámites legales manipulados desde fuera.",
+      "La necesidad de reemplazar el cultivo de trigo por ganadería extensiva.",
+      "El desinterés de los jóvenes de Rumi por aprender a leer documentos oficiales.",
+      "Una sequía prolongada que obligaría a la comunidad a mudarse a la costa."
+    ],
+    answer: 0,
+    explain: "El contraste entre 'papeles sellados' y 'tres generaciones de surcos' alude al despojo legal de tierras comunales."
+  },
+  // Skill 2: Crítica
+  {
+    id: "PRE-C1", skill: 2, a: 1.7, b: 0.20,
+    title: "Aves sin nido (fragmento adaptado)",
+    author: "Clorinda Matto de Turner (Cusco, 1889)",
+    text: "En el pueblo de Kíllac, Lucía Marín decidió escuchar y defender a la familia Yupanqui cuando las autoridades locales exigieron cobros abusivos por deudas inventadas, aun sabiendo que enfrentaría el rechazo de los notables del lugar.",
+    question: "¿Cuál es el juicio valorativo más consistente sobre la decisión de Lucía Marín?",
+    options: [
+      "Demuestra coherencia ética y solidaridad civil al enfrentar una injusticia institucional pese al costo social.",
+      "Es imprudente porque debió aceptar sin cuestionar las costumbres económicas del pueblo.",
+      "Carece de valor porque solo buscaba obtener prestigio político en la capital.",
+      "Es irrelevante ya que las familias campesinas podían pagar cualquier deuda sin dificultad."
+    ],
+    answer: 0,
+    explain: "Evaluar su acto desde una postura ética reconoce la defensa de derechos frente al abuso de autoridad."
+  },
+  {
+    id: "PRE-C2", skill: 2, a: 1.7, b: 0.50,
+    title: "El vuelo de los cóndores (fragmento)",
+    author: "Abraham Valdelomar (1914)",
+    text: "El público del circo aplaudía con entusiasmo la prueba peligrosa de Miss Orquídea en el trapecio, hasta que la niña cayó sobre la red; solo entonces el pequeño Abraham sintió vergüenza por haber disfrutado un espectáculo construido sobre el riesgo ajeno.",
+    question: "¿Qué crítica cultural sugiere el autor a través de la reacción final de Abraham?",
+    options: [
+      "Cuestiona el entretenimiento que normaliza el peligro y la vulnerabilidad infantil como espectáculo.",
+      "Propone prohibir todas las artes escénicas en los puertos peruanos.",
+      "Afirma que los niños nunca deben asistir a ferias ni celebraciones populares.",
+      "Señala que el público de Pisco desconocía las reglas técnicas del trapecio."
+    ],
+    answer: 0,
+    explain: "La vergüenza del narrador invita a cuestionar críticamente espectáculos que exponen a menores al riesgo."
+  },
+  {
+    id: "PRE-C3", skill: 2, a: 1.7, b: 0.80,
+    title: "Warma Kuyay (fragmento)",
+    author: "José María Arguedas (1935)",
+    text: "Años después, ya viviendo en la costa entre calles grises, Ernesto recuerda la quebrada de Viseca y comprende que su amor infantil por Justina estuvo siempre atravesado por la fractura entre el mundo de los mistis y el de los comuneros.",
+    question: "¿Qué valor literario y social cumple la mirada retrospectiva del narrador adulto en este pasaje?",
+    options: [
+      "Permite pasar de la nostalgia infantil a una conciencia crítica sobre la desigualdad cultural del país.",
+      "Sirve únicamente para demostrar que la memoria olvida los paisajes de la sierra.",
+      "Justifica la separación rígida entre comunidades andinas y habitantes de la costa.",
+      "Reduce la historia a una anécdota sentimental sin vínculo con el contexto social."
+    ],
+    answer: 0,
+    explain: "La distancia temporal transforma el recuerdo afectivo en una lectura crítica de la estructura social peruana."
+  }
+];
+
+// ============================================================================
+// 3. ADAPTIVE CORPUS LECTOR PE (6 PERUVIAN LITERATURE TEXTS x 3 LEVELS = 18 ACTIONS)
+// ============================================================================
+const CORPUS_TEXTS = [
+  {
+    id: 0,
+    title: "El Caballero Carmelo: el combate en San Andrés",
+    author: "Abraham Valdelomar (Pisco, 1913)",
+    base_b: 0.25,
+    scaffolds: [
+      "Pista de apoyo (Nivel 0): Ubica primero los hechos centrales del combate y la actitud final del gallo antes de responder.",
+      null,
+      null
+    ],
+    passages: [
+      "Llegó el 28 de julio en la aldea de San Andrés. El Carmelo, ya envejecido pero sereno, enfrentó al Ajiseco, un gallo joven y vanidoso. Aunque recibió una herida profunda al inicio, el Carmelo resistió con dignidad y venció en el instante decisivo, dejando un silencio respetuoso en la cancha.",
+      "El 28 de julio, en la cancha de San Andrés, el Carmelo —marcado por los años pero firme en su porte caballeresco— se midió con el Ajiseco, más joven y presuntuoso. Herido en el pecho, el Carmelo no retrocedió: midió el salto rival y asestó el golpe certero que selló su victoria antes de desplomarse agotado.",
+      "En la tarde festiva de San Andrés, la lidia entre el Carmelo y el Ajiseco trasciende la simple apuesta pueblerina: Valdelomar contrapone la nobleza estoica de un animal envejecido frente a la arrogancia juvenil del adversario. Su triunfo agónico convierte la victoria en elegía doméstica que conmueve a toda la familia."
+    ],
+    items: [
+      {
+        skill: 0, a: 1.4, b: 0.15,
+        q: "¿En qué fecha y lugar se realizó el combate entre el Carmelo y el Ajiseco?",
+        opts: ["El 28 de julio en la aldea de San Andrés.", "El 15 de agosto en el puerto de Lima.", "El 24 de junio en la plaza de Ica.", "El 1 de mayo en la hacienda de Pisco."],
+        ans: 0,
+        exp: "El relato sitúa el combate el 28 de julio (Fiestas Patrias) en San Andrés."
+      },
+      {
+        skill: 1, a: 1.5, b: 0.35,
+        q: "¿Por qué la victoria del Carmelo produce un silencio respetuoso en vez de burlas hacia el perdedor?",
+        opts: ["Porque su coraje pese a la edad y la herida despertó admiración ética en el público.", "Porque nadie había apostado dinero en esa pelea.", "Porque el juez suspendió el combate antes de que terminara.", "Porque el Ajiseco escapó de la cancha al primer minuto."],
+        ans: 0,
+        exp: "La dignidad con que resiste pese a su desventaja física genera respeto colectivo."
+      },
+      {
+        skill: 2, a: 1.6, b: 0.55,
+        q: "¿Qué valoración crítica expresa Valdelomar al retratar al gallo como un 'caballero'?",
+        opts: ["Dignifica lo cotidiano y familiar del Perú provinciano, elevando la lealtad y el honor sobre la fuerza bruta.", "Defiende las peleas de animales como modelo ideal de entretenimiento escolar.", "Critica la vida rural de Pisco por carecer de espectáculos modernos.", "Sostiene que la juventud siempre derrota a la experiencia."],
+        ans: 0,
+        exp: "Valdelomar ennoblece la memoria familiar provinciana y opone la dignidad al mero espectáculo violento."
+      }
+    ]
+  },
+  {
+    id: 1,
+    title: "Paco Yunque y la desigualdad en el aula",
+    author: "César Vallejo (1931)",
+    base_b: 0.45,
+    scaffolds: [
+      "Pista de apoyo (Nivel 0): Fíjate en quién protege a Paco (Paco Fariña) y cómo actúa el profesor frente a Humberto Grieve.",
+      null,
+      null
+    ],
+    passages: [
+      "En su primer día de escuela, Paco Yunque llegó asustado por el ruido de los niños. Paco Fariña intentó consolarlo y defenderlo cuando Humberto Grieve lo jaló para sentarlo a su lado. El profesor, sin embargo, no reprendió a Humberto porque su padre era el hombre más rico del pueblo.",
+      "Desde el ingreso al salón, Paco Yunque queda atrapado entre la solidaridad espontánea de Paco Fariña y el dominio autoritario de Humberto Grieve. Aunque el maestro observa los atropellos, su trato indulgente hacia Grieve reproduce dentro del aula las jerarquías económicas que rigen fuera de la escuela.",
+      "El aula de Vallejo opera como un microcosmos del orden social peruano de inicios del siglo XX: la autoridad pedagógica, lejos de nivelar oportunidades, valida el privilegio heredado de Grieve y silencia el reclamo justo de Fariña, condenando a Paco Yunque a una indefensión aprendida."
+    ],
+    items: [
+      {
+        skill: 0, a: 1.4, b: 0.30,
+        q: "¿Qué compañero intenta defender y consolar a Paco Yunque en el aula?",
+        opts: ["Paco Fariña.", "Humberto Grieve.", "El director del colegio.", "Antonio Gesdres."],
+        ans: 0,
+        exp: "Paco Fariña es el compañero que se solidariza con Paco Yunque y protesta ante el abuso."
+      },
+      {
+        skill: 1, a: 1.6, b: 0.50,
+        q: "¿Qué implica el trato indulgente del profesor hacia Humberto Grieve?",
+        opts: ["Que la institución escolar reproduce la desigualdad económica del entorno en lugar de corregirla.", "Que Humberto era el estudiante con mejor conducta de toda la clase.", "Que el profesor desconocía quién era el padre de Humberto.", "Que Paco Yunque había llegado tarde sin permiso."],
+        ans: 0,
+        exp: "La parcialidad del docente muestra cómo el poder económico externo condiciona las normas del aula."
+      },
+      {
+        skill: 2, a: 1.7, b: 0.70,
+        q: "Desde una lectura crítica actual, ¿por qué sigue vigente el mensaje del cuento de Vallejo?",
+        opts: ["Porque alerta sobre cómo el acoso escolar y el favoritismo institucional vulneran el derecho a una educación justa.", "Porque describe únicamente métodos antiguos de caligrafía ya desaparecidos.", "Porque demuestra que los niños tímidos no deben acudir a escuelas públicas.", "Porque propone eliminar las tareas individuales en secundaria."],
+        ans: 0,
+        exp: "El relato invita a reflexionar sobre equidad educativa, convivencia escolar y responsabilidad ética del docente."
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "Los gallinazos sin plumas: el muladar y la resistencia",
+    author: "Julio Ramón Ribeyro (Lima, 1955)",
+    base_b: 0.65,
+    scaffolds: [
+      "Pista de apoyo (Nivel 0): Observa qué simboliza el perro Pedro para los hermanos y qué desencadena su decisión final.",
+      null,
+      null
+    ],
+    passages: [
+      "Cuando Efraín se cortó el pie con un vidrio en el muladar, Enrique tuvo que recoger solo los cubos de desperdicios. Al regresar, descubrió que don Santos había arrojado al chiquero a Pedro, el perro callejero que los niños habían adoptado. Indignado, Enrique enfrentó al abuelo y huyó con su hermano hacia la ciudad.",
+      "La herida de Efraín expone la fragilidad extrema de los hermanos frente a la codicia de don Santos. El sacrificio de Pedro, único vínculo afectivo que humanizaba el corralón, quiebra finalmente la obediencia de Enrique y transforma la sumisión en un acto desesperado de fuga hacia una ciudad igualmente incierta.",
+      "En el desenlace, Ribeyro reemplaza el silencio fatalista por una ruptura ambigua: al abandonar el corralón mientras se escucha el rumor de la ciudad como una 'gigantesca mandíbula', los niños escapan de la tiranía doméstica pero ingresan a un espacio urbano marginal que no garantiza redención."
+    ],
+    items: [
+      {
+        skill: 0, a: 1.4, b: 0.45,
+        q: "¿Qué incidente impide que Efraín continúe yendo al muladar junto con Enrique?",
+        opts: ["Se corta el pie con un vidrio mientras recoge desperdicios.", "Contrae fiebre tras bañarse en la playa de Miraflores.", "Se extravía al buscar agua en el mercado central.", "Rompe accidentalmente la cerca de madera del corralón."],
+        ans: 0,
+        exp: "Efraín sufre un corte en el pie con un vidrio en el muladar, lo que agrava su situación."
+      },
+      {
+        skill: 1, a: 1.6, b: 0.65,
+        q: "¿Qué significado simbólico cumple el perro Pedro dentro de la historia de los dos hermanos?",
+        opts: ["Representa el último lazo de afecto y dignidad que les daba consuelo en medio de la explotación.", "Simboliza la riqueza oculta que don Santos guardaba en el patio.", "Es un guardia entrenado para ahuyentar a los gallinazos del muladar.", "Representa la indiferencia de los vecinos del barrio."],
+        ans: 0,
+        exp: "Pedro encarna el único afecto genuino de los niños; su pérdida es el detonante moral de la rebelión."
+      },
+      {
+        skill: 2, a: 1.7, b: 0.85,
+        q: "¿Por qué la metáfora final de la ciudad como una 'gigantesca mandíbula' enriquece críticamente el relato?",
+        opts: ["Evita un final ingenuo y denuncia que la pobreza urbana persiste más allá de la crueldad de un solo individuo.", "Sugiere que los niños encontraron inmediatamente un hogar próspero.", "Demuestra que Ribeyro prefería la vida del corralón a la vida en Lima.", "Reduce la trama a una fábula fantástica sobre animales gigantes."],
+        ans: 0,
+        exp: "La imagen subraya el carácter estructural de la marginalidad urbana en la Lima de mediados del siglo XX."
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "Tradiciones Peruanas: La camisa de Margarita",
+    author: "Ricardo Palma (Lima, 1877)",
+    base_b: 0.35,
+    scaffolds: [
+      "Pista de apoyo (Nivel 0): Recuerda cómo Ricardo Palma combina humor, historia virreinal y dichos populares limeños.",
+      null,
+      null
+    ],
+    passages: [
+      "Don Raimundo Pareja se opuso al matrimonio de su hija Margarita con un joven sin fortuna hasta que ella enfermó de pena. Al ceder, el tío del novio, don Honorato, aceptó la boda pero juró que no daría ni un centavo a los recién casados; sin embargo, al ver la riqueza del padre de Margarita, la joven recibió un ajuar tan costoso que dio origen al dicho 'más caro que la camisa de Margarita'.",
+      "Con ironía limeña, Palma relata cómo el orgullo de don Honorato y la opulencia de don Raimundo convirtieron un romance juvenil en una competencia de vanidad económica. La famosa camisa bordada con encajes de Flandes se volvió símbolo popular de cualquier gasto desproporcionado.",
+      "Más allá de la anécdota galante, la tradición de Palma satiriza la obsesión virreinal por el linaje y la ostentación patrimonial: el matrimonio no se resuelve por convicción afectiva de los patriarcas, sino por un duelo de apariencias que el habla popular inmortaliza con humor."
+    ],
+    items: [
+      {
+        skill: 0, a: 1.3, b: 0.20,
+        q: "¿Qué expresión popular explica Ricardo Palma a través de esta tradición?",
+        opts: ["'Más caro que la camisa de Margarita'.", "'A buen entendedor, pocas palabras'.", "'No hay mal que por bien no venga'.", "'Al que madruga, Dios lo ayuda'."],
+        ans: 0,
+        exp: "La tradición narra el origen humorístico de la frase limeña sobre la costosa camisa de Margarita."
+      },
+      {
+        skill: 1, a: 1.5, b: 0.40,
+        q: "¿Qué rasgo psicológico comparten don Raimundo y don Honorato en el relato?",
+        opts: ["Un orgullo social que antepone el dinero y las apariencias a los sentimientos de los jóvenes.", "Una generosidad desinteresada hacia las familias humildes de Lima.", "Un rechazo absoluto a las costumbres comerciales de la colonia.", "El deseo de que los jóvenes viajaran a estudiar a Europa."],
+        ans: 0,
+        exp: "Ambos actúan movidos por el prestigio económico y la vanidad más que por empatía."
+      },
+      {
+        skill: 2, a: 1.6, b: 0.60,
+        q: "¿Qué función cumple el tono satírico de Palma al retratar la sociedad limeña virreinal?",
+        opts: ["Permite criticar la hipocresía y el clasismo de época con agilidad narrativa y cercanía al lector.", "Impide que el lector comprenda cualquier contexto histórico real.", "Elogia el gasto excesivo como virtud indispensable del matrimonio.", "Demuestra que las tradiciones no guardan relación con la identidad cultural."],
+        ans: 0,
+        exp: "La sátira es el recurso central de Palma para cuestionar prejuicios sociales con humor e ingenio."
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: "El trompo: juego, honor y memoria infantil",
+    author: "José Diez-Canseco (Lima, 1941)",
+    base_b: 0.55,
+    scaffolds: [
+      "Pista de apoyo (Nivel 0): Observa por qué Chupitos se esfuerza tanto en fabricar un trompo nuevo y qué decide hacer al final.",
+      null,
+      null
+    ],
+    passages: [
+      "Después de perder su trompo en el juego de la cocina frente a los muchachos del barrio, Chupitos compró uno nuevo de madera de naranjo, le cambió la púa y lo pulió con paciencia. Sin embargo, cuando volvió a ganar y le tocó destrozar el trompo del perdedor, prefirió arrojar el suyo lejos antes que repetir la humillación.",
+      "El pequeño Chupitos asimila las duras reglas de honor callejero que escucha de su padre y de sus amigos. Pero al comprobar el dolor que provoca la revancha, su gesto final —lanzar su propio trompo victorioso— revela una sensibilidad moral capaz de cuestionar la lógica del desquite.",
+      "Diez-Canseco construye en un juego barrial una escena de aprendizaje ético: frente a un entorno que asocia la hombría con la venganza y el dominio sobre el vencido, Chupitos rompe el ciclo de violencia simbólica eligiendo la renuncia digna sobre la humillación ajena."
+    ],
+    items: [
+      {
+        skill: 0, a: 1.4, b: 0.35,
+        q: "¿De qué madera era el nuevo trompo que preparó Chupitos para volver a jugar?",
+        opts: ["De madera de naranjo.", "De madera de cedro amazónico.", "De plástico pintado de azul.", "De metal forjado en el taller."],
+        ans: 0,
+        exp: "El texto precisa que Chupitos compró un trompo nuevo de madera de naranjo y le cambió la púa."
+      },
+      {
+        skill: 1, a: 1.6, b: 0.55,
+        q: "¿Por qué Chupitos arroja lejos su propio trompo justo después de ganar?",
+        opts: ["Porque rechaza reproducir el ciclo de humillación y revancha que le exigían las reglas del juego.", "Porque descubrió que la púa se había doblado durante el lanzamiento.", "Porque tenía prisa por regresar a hacer sus tareas escolares.", "Porque quería intercambiarlo por una cometa más grande."],
+        ans: 0,
+        exp: "Su gesto muestra madurez moral: comprende que la venganza perpetúa el sufrimiento."
+      },
+      {
+        skill: 2, a: 1.7, b: 0.78,
+        q: "¿Cómo dialoga el desenlace de 'El trompo' con la formación ciudadana en la adolescencia?",
+        opts: ["Invita a cuestionar normas de grupo que confunden fortaleza con humillar al otro, promoviendo autonomía ética.", "Sostiene que los juegos tradicionales generan siempre conflictos irresolubles.", "Recomienda obedecer sin reflexión cualquier código de honor del barrio.", "Plantea que perder un juego carece de relevancia emocional."],
+        ans: 0,
+        exp: "La autonomía moral de Chupitos frente a la presión grupal es un ejemplo clave de reflexión ciudadana."
+      }
+    ]
+  },
+  {
+    id: 5,
+    title: "La agonía de Rasu-Ñiti: arte andino y continuidad cultural",
+    author: "José María Arguedas (1962)",
+    base_b: 0.75,
+    scaffolds: [
+      "Pista de apoyo (Nivel 0): Identifica qué papel cumple el discípulo Atok' sayku cuando Rasu-Ñiti realiza su última danza.",
+      null,
+      null
+    ],
+    passages: [
+      "Sabiendo que iba a morir, el danzante de tijeras Rasu-Ñiti vistió su traje ceremonial y bailó al compás del arpa y el violín frente a su familia y su discípulo Atok' sayku. Al caer sin vida, el joven discípulo tomó las tijeras y continuó la danza, mostrando que el espíritu del Wamani no moría con el maestro.",
+      "Para Arguedas, la muerte de Rasu-Ñiti no es una derrota silenciosa sino un rito de transmisión artística: el cuerpo del maestro se extingue, pero el sonido metálico de las tijeras y el vuelo del cóndor Wamani pasan al joven Atok' sayku como garantía de continuidad cultural andina.",
+      "La narración articula cosmovisión quechua y estética de la resistencia: frente a la marginación histórica de las expresiones andinas, el traspaso ritual de las tijeras afirma que la identidad colectiva sobrevive en el arte vivo que cada generación hereda y renueva."
+    ],
+    items: [
+      {
+        skill: 0, a: 1.5, b: 0.55,
+        q: "¿Quién toma las tijeras y continúa la danza cuando Rasu-Ñiti cae sin vida?",
+        opts: ["Su discípulo Atok' sayku.", "El arpista Lurucha.", "El alcalde del distrito.", "Un viajero llegado de la costa."],
+        ans: 0,
+        exp: "Atok' sayku, discípulo del danzante, retoma la danza inmediatamente."
+      },
+      {
+        skill: 1, a: 1.6, b: 0.75,
+        q: "¿Qué simboliza que el discípulo continúe bailando sin interrumpir la música?",
+        opts: ["La permanencia viva de la tradición y del espíritu artístico más allá de la muerte individual.", "Que la familia no había notado el cansancio del maestro.", "Que el concurso de danzantes otorgaba un premio monetario.", "Que los músicos desconocían cuándo debía finalizar la melodía."],
+        ans: 0,
+        exp: "La continuidad ininterrumpida simboliza que el legado cultural trasciende al individuo."
+      },
+      {
+        skill: 2, a: 1.8, b: 0.92,
+        q: "¿Qué aporte crítico ofrece este cuento a la comprensión del patrimonio cultural del Perú?",
+        opts: ["Reconoce las artes tradicionales andinas como saberes vivos con profunda densidad espiritual e identidad comunitaria.", "Presenta la danza de tijeras como una reliquia extinguida sin relación con el presente.", "Sostiene que el arte popular debe desvincularse de su comunidad de origen.", "Resta importancia a la transmisión intergeneracional entre maestros y jóvenes."],
+        ans: 0,
+        exp: "Arguedas reivindica el arte andino como patrimonio vivo y acto de continuidad histórica."
+      }
+    ]
+  }
+];
+
+// ============================================================================
+// 4. STATE & BAYESIAN IRT-3PL + FROZEN PPO ENGINE (EXACT MATH FROM src/semana12.py)
+// ============================================================================
+const SESSION_ADAPTIVE_STEPS = 6;
+
+const state = {
+  studentCode: "EST-3A-014",
+  section: "3A-EXP",
+  phase: "welcome", // welcome | pretest | adaptive | summary
+  pretestIdx: 0,
+  adaptiveStep: 0,
+  theta: [0.5, 0.5, 0.5],
+  thetaPre: [0.5, 0.5, 0.5],
+  variance: [0.10, 0.10, 0.10],
+  nObs: [0, 0, 0],
+  streakErrors: 0,
+  shieldActivations: 0,
+  lastTextId: -1,
+  usedItems: new Set(),
+  currentItem: null,
+  currentMeta: null,
+  logs: [],
+  researcherMode: false
+};
+
+function p3pl(theta_k, a, b) {
+  return POLICY_S12.c_guess + (1.0 - POLICY_S12.c_guess) / (1.0 + Math.exp(-1.7 * a * (theta_k - b)));
+}
+
+function updateBayesianIRT(correct, a, b_adj, k) {
+  const drift = 0.0005, var_init = 0.10, min_var = 0.008, cross_weight = 0.10;
+  for (let m = 0; m < 3; m++) {
+    state.variance[m] = Math.min(state.variance[m] + drift, var_init);
+  }
+  const p = p3pl(state.theta[k], a, b_adj);
+  const p_star = (p - POLICY_S12.c_guess) / (1.0 - POLICY_S12.c_guess + 1e-12);
+  const dp = 1.7 * a * (1.0 - POLICY_S12.c_guess) * p_star * (1.0 - p_star);
+  const fisher = (dp * dp) / (p * (1.0 - p) + 1e-6);
+  const postVar = 1.0 / (1.0 / state.variance[k] + fisher);
+  const step = postVar * dp * ((correct ? 1.0 : 0.0) - p) / (p * (1.0 - p) + 1e-6);
+  state.theta[k] = Math.min(0.95, Math.max(0.05, state.theta[k] + step));
+  state.variance[k] = Math.max(postVar, min_var);
+  state.nObs[k] += 1;
+
+  const totalObs = state.nObs[0] + state.nObs[1] + state.nObs[2];
+  if (totalObs <= 15) {
+    let num = 0, den = 0;
+    for (let m = 0; m < 3; m++) {
+      num += state.theta[m] * (state.nObs[m] + 0.5);
+      den += (state.nObs[m] + 0.5);
+    }
+    const meanObs = num / den;
+    for (let m = 0; m < 3; m++) {
+      if (state.nObs[m] < 3) {
+        state.theta[m] = (1.0 - cross_weight) * state.theta[m] + cross_weight * meanObs;
+      }
+    }
+  }
+}
+
+function selectAdaptiveActionPPO() {
+  const shieldActive = state.streakErrors >= 4;
+  if (shieldActive) state.shieldActivations += 1;
+
+  const candidates = [];
+  for (const txt of CORPUS_TEXTS) {
+    // Check unused items in this text
+    const availItems = txt.items.map((it, idx) => ({ ...it, itemIdx: idx }))
+      .filter(it => !state.usedItems.has(`${txt.id}-${it.itemIdx}`));
+    if (availItems.length === 0) continue;
+
+    for (let lvl = 0; lvl < 3; lvl++) {
+      if (shieldActive && lvl !== 0) continue;
+      const shift = POLICY_S12.level_shift[lvl];
+      let sumGap = 0, sumHit = 0;
+      for (const it of availItems) {
+        const b_adj = it.b + shift;
+        const g = Math.abs(state.theta[it.skill] - b_adj);
+        sumGap += g;
+        sumHit += (g < POLICY_S12.zpd_half_width ? 1.0 : 0.0);
+      }
+      const abs_gap = sumGap / availItems.length;
+      const zpd_hit = sumHit / availItems.length;
+      const abs_gap_n = (abs_gap - POLICY_S12.action_mean[0]) / POLICY_S12.action_std[0];
+      const zpd_hit_n = (zpd_hit - POLICY_S12.action_mean[1]) / POLICY_S12.action_std[1];
+      let logit = POLICY_S12.wa[0] * abs_gap_n + POLICY_S12.wa[1] * zpd_hit_n;
+      // Avoid immediate text repetition (transition cost mask)
+      if (txt.id === state.lastTextId) logit -= 1.25;
+
+      // Pick the item within the text closest to ZPD (or least practiced skill)
+      availItems.sort((a, b) => Math.abs(state.theta[a.skill] - (a.b + shift)) - Math.abs(state.theta[b.skill] - (b.b + shift)));
+      candidates.push({
+        text: txt,
+        level: lvl,
+        item: availItems[0],
+        abs_gap,
+        zpd_hit,
+        logit,
+        shieldActive
+      });
+    }
+  }
+  candidates.sort((a, b) => b.logit - a.logit);
+  renderPolicyTable(candidates.slice(0, 6));
+  return candidates[0];
+}
+
+// ============================================================================
+// 5. UI RENDERING & INTERACTION HANDLERS
+// ============================================================================
+function toggleResearcher() {
+  state.researcherMode = !state.researcherMode;
+  document.getElementById("appShell").classList.toggle("with-researcher", state.researcherMode);
+  const btn = document.getElementById("researcherToggle");
+  btn.classList.toggle("active", state.researcherMode);
+  btn.textContent = state.researcherMode ? "Ocultar Modo Investigador" : "Modo Investigador (PPO + IRT)";
+  updateTelemetry();
+}
+
+function updateTelemetry() {
+  for (let k = 0; k < 3; k++) {
+    const pct = Math.round(state.theta[k] * 100);
+    document.getElementById(`th${k}Val`).innerHTML = `${state.theta[k].toFixed(3)} (&sigma;&sup2;=${state.variance[k].toFixed(3)})`;
+    document.getElementById(`th${k}Bar`).style.width = `${pct}%`;
+  }
+  document.getElementById("streakVal").textContent = `${state.streakErrors} / 4`;
+  const shEl = document.getElementById("shieldVal");
+  if (state.streakErrors >= 4) {
+    shEl.textContent = "ACTIVO (Nivel 0)";
+    shEl.style.color = "var(--danger)";
+  } else {
+    shEl.textContent = `Inactivo (${state.shieldActivations} usos)`;
+    shEl.style.color = "var(--teal)";
+  }
+}
+
+function renderPolicyTable(topCands) {
+  const tbody = document.querySelector("#policyTable tbody");
+  tbody.innerHTML = topCands.map((c, idx) => `
+    <tr class="${idx === 0 ? "selected-row" : ""}">
+      <td>${idx === 0 ? "&#9733; " : ""}${c.text.title.slice(0, 22)}... (N${c.level})</td>
+      <td>${c.abs_gap.toFixed(2)}</td>
+      <td>${(c.zpd_hit * 100).toFixed(0)}%</td>
+      <td>${c.logit >= 0 ? "+" : ""}${c.logit.toFixed(2)}</td>
+    </tr>
+  `).join("");
+}
+
+function startPretest() {
+  if (!document.getElementById("assentCheck").checked) {
+    alert("Por favor confirma el asentimiento informado para iniciar la sesión.");
+    return;
+  }
+  state.studentCode = document.getElementById("studentCode").value.trim() || "EST-ANON";
+  state.section = document.getElementById("sectionSelect").value;
+  state.phase = "pretest";
+  state.pretestIdx = 0;
+  document.getElementById("viewWelcome").classList.add("hidden");
+  document.getElementById("viewActivity").classList.remove("hidden");
+  renderPretestItem();
+}
+
+function renderPretestItem() {
+  const item = PRETEST_ITEMS[state.pretestIdx];
+  state.currentItem = item;
+  state.currentMeta = { phase: "pretest", b_adj: item.b, level: 1, shield: false, textId: item.id };
+
+  document.getElementById("stagePill").textContent = `Diagnóstico inicial (${state.pretestIdx + 1}/${PRETEST_ITEMS.length})`;
+  document.getElementById("progressLabel").textContent = "Etapa 1 · Diagnóstico Inicial (Calibración Bayesiana IRT-3PL)";
+  document.getElementById("progressCount").textContent = `Pregunta ${state.pretestIdx + 1} de ${PRETEST_ITEMS.length}`;
+  document.getElementById("progressFill").style.width = `${((state.pretestIdx) / PRETEST_ITEMS.length) * 100}%`;
+
+  document.getElementById("activityTags").innerHTML = `
+    <span class="tag tag-skill-${item.skill}">${SKILL_NAMES[item.skill]}</span>
+    <span class="tag tag-level-1">Ítem calibrado b = ${item.b.toFixed(2)}</span>
+  `;
+
+  document.getElementById("readingTitle").textContent = item.title;
+  document.getElementById("readingAuthor").textContent = item.author;
+  document.getElementById("readingText").textContent = item.text;
+  document.getElementById("scaffoldBox").classList.add("hidden");
+
+  renderOptions(item.question, item.options, item.answer);
+  updateTelemetry();
+}
+
+function renderAdaptiveStep() {
+  const chosen = selectAdaptiveActionPPO();
+  state.currentItem = chosen.item;
+  state.currentMeta = {
+    phase: "adaptive",
+    textId: chosen.text.id,
+    textTitle: chosen.text.title,
+    level: chosen.level,
+    b_adj: chosen.item.b + POLICY_S12.level_shift[chosen.level],
+    abs_gap: chosen.abs_gap,
+    zpd_hit: chosen.zpd_hit,
+    logit: chosen.logit,
+    shield: chosen.shieldActive
+  };
+  state.lastTextId = chosen.text.id;
+  state.usedItems.add(`${chosen.text.id}-${chosen.item.itemIdx}`);
+
+  document.getElementById("stagePill").textContent = `Práctica adaptativa (${state.adaptiveStep + 1}/${SESSION_ADAPTIVE_STEPS})`;
+  document.getElementById("progressLabel").textContent = "Etapa 2 · Secuenciación Adaptativa PPO (Corpus Lector PE)";
+  document.getElementById("progressCount").textContent = `Lectura ${state.adaptiveStep + 1} de ${SESSION_ADAPTIVE_STEPS}`;
+  document.getElementById("progressFill").style.width = `${((state.adaptiveStep) / SESSION_ADAPTIVE_STEPS) * 100}%`;
+
+  let tagsHtml = `
+    <span class="tag tag-skill-${chosen.item.skill}">${SKILL_NAMES[chosen.item.skill]}</span>
+    <span class="tag tag-level-${chosen.level}">${LEVEL_NAMES[chosen.level]}</span>
+  `;
+  if (chosen.shieldActive) {
+    tagsHtml += `<span class="tag tag-shield">Escudo antifrustración activo</span>`;
+  }
+  document.getElementById("activityTags").innerHTML = tagsHtml;
+
+  document.getElementById("readingTitle").textContent = chosen.text.title;
+  document.getElementById("readingAuthor").textContent = chosen.text.author;
+  document.getElementById("readingText").textContent = chosen.text.passages[chosen.level];
+
+  const scBox = document.getElementById("scaffoldBox");
+  if (chosen.text.scaffolds[chosen.level]) {
+    scBox.textContent = chosen.text.scaffolds[chosen.level];
+    scBox.classList.remove("hidden");
+  } else {
+    scBox.classList.add("hidden");
+  }
+
+  renderOptions(chosen.item.q, chosen.item.opts, chosen.item.ans);
+  updateTelemetry();
+}
+
+function renderOptions(question, opts, correctIdx) {
+  document.getElementById("questionPrompt").textContent = question;
+  const fb = document.getElementById("feedbackBanner");
+  fb.className = "feedback-banner";
+  fb.innerHTML = "";
+  document.getElementById("nextBtn").classList.add("hidden");
+
+  // Deterministic visual shuffle per question so option A isn't always first
+  const order = opts.map((text, origIdx) => ({ text, origIdx }));
+  const shift = (state.pretestIdx * 3 + state.adaptiveStep * 5 + 1) % order.length;
+  const rotated = order.slice(shift).concat(order.slice(0, shift));
+  const letters = ["A", "B", "C", "D"];
+
+  const list = document.getElementById("optionsList");
+  list.innerHTML = "";
+  rotated.forEach((opt, visualIdx) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.dataset.origIdx = opt.origIdx;
+    btn.innerHTML = `<span class="option-letter">${letters[visualIdx]}</span><span>${opt.text}</span>`;
+    btn.onclick = () => submitAnswer(opt.origIdx === correctIdx, opt.origIdx, correctIdx);
+    list.appendChild(btn);
+  });
+}
+
+function submitAnswer(isCorrect, chosenIdx, correctIdx) {
+  const buttons = document.querySelectorAll(".option-btn");
+  buttons.forEach(b => {
+    b.disabled = true;
+    const oi = Number(b.dataset.origIdx);
+    if (oi === correctIdx) b.classList.add("correct");
+    else if (oi === chosenIdx && !isCorrect) b.classList.add("wrong");
+  });
+
+  const item = state.currentItem;
+  const meta = state.currentMeta;
+  const thetaBefore = [...state.theta];
+  const aParam = item.a || 1.5;
+
+  updateBayesianIRT(isCorrect, aParam, meta.b_adj, item.skill);
+
+  if (meta.phase === "adaptive") {
+    state.streakErrors = isCorrect ? Math.max(0, state.streakErrors - 1) : state.streakErrors + 1;
+  }
+
+  state.logs.push({
+    step: state.logs.length + 1,
+    phase: meta.phase,
+    studentCode: state.studentCode,
+    section: state.section,
+    textId: meta.textId,
+    level: meta.level,
+    skill: SKILL_NAMES[item.skill],
+    b_adj: Number(meta.b_adj.toFixed(3)),
+    correct: isCorrect ? 1 : 0,
+    shield: meta.shield ? 1 : 0,
+    theta_before: thetaBefore.map(x => Number(x.toFixed(4))),
+    theta_after: state.theta.map(x => Number(x.toFixed(4))),
+    timestamp: new Date().toISOString()
+  });
+
+  const expText = item.explain || item.exp;
+  const fb = document.getElementById("feedbackBanner");
+  if (isCorrect) {
+    fb.className = "feedback-banner show ok";
+    fb.innerHTML = `<strong>¡Bien hecho!</strong> ${expText}`;
+  } else {
+    fb.className = "feedback-banner show err";
+    fb.innerHTML = `<strong>Buen intento.</strong> ${expText}`;
+  }
+
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.classList.remove("hidden");
+  if (state.phase === "pretest" && state.pretestIdx === PRETEST_ITEMS.length - 1) {
+    nextBtn.textContent = "Iniciar práctica adaptativa con Literatura Peruana \u2192";
+  } else if (state.phase === "adaptive" && state.adaptiveStep === SESSION_ADAPTIVE_STEPS - 1) {
+    nextBtn.textContent = "Ver reporte final de sesión \u2192";
+  } else {
+    nextBtn.textContent = "Siguiente lectura \u2192";
+  }
+
+  updateTelemetry();
+}
+
+function nextStep() {
+  if (state.phase === "pretest") {
+    if (state.pretestIdx < PRETEST_ITEMS.length - 1) {
+      state.pretestIdx += 1;
+      renderPretestItem();
+    } else {
+      state.thetaPre = [...state.theta];
+      state.phase = "adaptive";
+      state.adaptiveStep = 0;
+      renderAdaptiveStep();
+    }
+  } else if (state.phase === "adaptive") {
+    if (state.adaptiveStep < SESSION_ADAPTIVE_STEPS - 1) {
+      state.adaptiveStep += 1;
+      renderAdaptiveStep();
+    } else {
+      renderSummary();
+    }
+  }
+}
+
+function renderSummary() {
+  state.phase = "summary";
+  document.getElementById("viewActivity").classList.add("hidden");
+  document.getElementById("viewSummary").classList.remove("hidden");
+  document.getElementById("stagePill").textContent = "Sesión finalizada";
+  document.getElementById("summaryStudentTag").textContent = `${state.studentCode} · ${state.section}`;
+
+  const preMean = (state.thetaPre[0] + state.thetaPre[1] + state.thetaPre[2]) / 3.0;
+  const postMean = (state.theta[0] + state.theta[1] + state.theta[2]) / 3.0;
+  const hake = (postMean - preMean) / Math.max(1.0 - preMean, 0.05);
+  const adaptLogs = state.logs.filter(l => l.phase === "adaptive");
+  const accAdapt = adaptLogs.reduce((s, r) => s + r.correct, 0) / Math.max(adaptLogs.length, 1);
+
+  document.getElementById("summaryStats").innerHTML = `
+    <div class="stat-card"><div class="big">${(preMean * 100).toFixed(1)}%</div><div class="lbl">Perfil inicial (Pretest)</div></div>
+    <div class="stat-card"><div class="big">${(postMean * 100).toFixed(1)}%</div><div class="lbl">Perfil final estimado</div></div>
+    <div class="stat-card"><div class="big" style="color: ${hake >= 0 ? 'var(--teal)' : 'var(--amber)'};">${hake >= 0 ? "+" : ""}${hake.toFixed(3)}</div><div class="lbl">Ganancia Hake estimada</div></div>
+    <div class="stat-card"><div class="big">${(accAdapt * 100).toFixed(0)}%</div><div class="lbl">Acierto en sesión adaptativa</div></div>
+  `;
+
+  document.getElementById("summarySkills").innerHTML = [0, 1, 2].map(k => {
+    const d = state.theta[k] - state.thetaPre[k];
+    return `
+      <div class="skill-meter">
+        <div class="skill-meter-top">
+          <span>${SKILL_NAMES[k]}</span>
+          <span>${(state.thetaPre[k]*100).toFixed(1)}% &rarr; <strong>${(state.theta[k]*100).toFixed(1)}%</strong> (${d >= 0 ? "+" : ""}${(d*100).toFixed(1)} pp)</span>
+        </div>
+        <div class="meter-track"><div class="meter-bar m${k}" style="width: ${Math.round(state.theta[k]*100)}%"></div></div>
+      </div>
+    `;
+  }).join("");
+
+  const tbl = document.getElementById("summaryLogTable");
+  tbl.innerHTML = `
+    <thead>
+      <tr><th>#</th><th>Etapa</th><th>Competencia</th><th>Nivel</th><th>b_adj</th><th>Acierto</th><th>&theta;&#770; medio tras paso</th></tr>
+    </thead>
+    <tbody>
+      ${state.logs.map(l => {
+        const m = ((l.theta_after[0] + l.theta_after[1] + l.theta_after[2]) / 3).toFixed(3);
+        return `<tr>
+          <td>${l.step}</td>
+          <td>${l.phase === "pretest" ? "Pretest" : "Adaptativa"}</td>
+          <td>${l.skill.replace("Comprensión ", "")}</td>
+          <td>N${l.level}</td>
+          <td>${l.b_adj.toFixed(2)}</td>
+          <td style="color:${l.correct ? 'var(--teal)' : 'var(--danger)'}; font-weight:700;">${l.correct ? "Correcto" : "Error"}</td>
+          <td>${m}</td>
+        </tr>`;
+      }).join("")}
+    </tbody>
+  `;
+}
+
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function exportCSV() {
+  const header = "step,phase,studentCode,section,textId,level,skill,b_adj,correct,shield,th1_after,th2_after,th3_after,timestamp\n";
+  const rows = state.logs.map(l =>
+    [l.step, l.phase, l.studentCode, l.section, l.textId, l.level, `"${l.skill}"`, l.b_adj, l.correct, l.shield, l.theta_after[0], l.theta_after[1], l.theta_after[2], l.timestamp].join(",")
+  ).join("\n");
+  downloadFile(header + rows, `bitacora_${state.studentCode}.csv`, "text/csv;charset=utf-8;");
+}
+
+function exportJSON() {
+  downloadFile(JSON.stringify({ policy: POLICY_S12, studentCode: state.studentCode, section: state.section, thetaPre: state.thetaPre, thetaPost: state.theta, logs: state.logs }, null, 2), `sesion_${state.studentCode}.json`, "application/json");
+}
+</script>
+</body>
+</html>
