@@ -37,19 +37,19 @@ El modelo `Final_S14_SinOraculo` (`S12_BayesianIRT_Pretest9` + regla post-proces
 | `FS0_raw13` (PPO crudo) | Sí | $-0.0062 \pm 0.0194$ | $-15.2\%$ | — | $0.031$ ms |
 | `D2_base` (Semana 10) | Sí | $+0.0162 \pm 0.0170$ | $39.5\%$ | $+0.1131$ | $0.118$ ms |
 | `S12_BayesianIRT_Pretest9` | No | $+0.0377 \pm 0.0169$ | $91.7\%$ | $+0.1409$ | $0.196$ ms |
-| `Final_S14_SinOraculo` (despliegue) | **No** | **`+0.0413 ± 0.0174`** | **`100.4 %`** | **`+0.1409`** | **`0.084 / 0.102 ms`** |
-| `Final_S14_ConOraculo` (techo) | Sí | **`+0.0545 ± 0.0185`** | **`132.5 %`** | **`+0.1409`** | **`0.095 / 0.115 ms`** |
+| `Final_S14_SinOraculo` (despliegue) | **No** | **`+0.0413 ± 0.0174`** | **`100.4 %`** | **`+0.1409`** | **`0.417 / 0.724 ms`** |
+| `Final_S14_ConOraculo` (techo) | Sí | **`+0.0545 ± 0.0185`** | **`132.5 %`** | **`+0.1409`** | **`0.417 / 0.724 ms`** |
 
-* **Capacidad en laboratorio escolar (SLO objetivo `< 150 ms`, error `< 0.5 %`):** para 100 estudiantes concurrentes en ráfaga en CPU local (sin GPU), el sistema responde en `p95 = 8.82 ms` (`17×` debajo del SLO) con `0.0 %` de errores.
+* **Capacidad y huella operativa en laboratorio escolar (SLO objetivo `< 150 ms`, error `< 0.5 %`):** el modelo congelado tiene únicamente `542` parámetros y un pico de memoria RAM de inferencia de `36.54 KB`. Para `100` estudiantes concurrentes en ráfaga sobre CPU local (sin GPU), el sistema responde en `p95 = 30.76 ms` (`5×` debajo del SLO; `9.13 ms` para un aula de `30` estudiantes) con `0.0 %` de errores.
 
 ---
 
 ## 4. Sesgos, análisis por perfiles pedagógicos y limitaciones
 
-El análisis de *slicing* univariado sobre la cohorte pedagógica ampliada ($N = 180$ alumnos virtuales $\times 3 = 540$ episodios, regresión múltiple con $R^2_{\mathrm{LG}} = 0.808$) reveló las condiciones exactas donde el rendimiento varía:
+El análisis de *slicing* univariado sobre la cohorte pedagógica ampliada ($N = 180$ alumnos virtuales $\times 5$ folds $= 900$ episodios por política, regresión múltiple con $R^2_{\mathrm{LG}} = 0.806$) reveló las condiciones exactas donde el rendimiento varía:
 
-1. **Dependencia de la tasa de olvido individual ($\delta$, $\beta = -0.510$, $\Delta R^2 = 0.252$):** es el factor que más reduce la ganancia. Cuando el olvido se duplica (`2.0×`), ninguna secuenciación compensa la pérdida entre sesiones (`LG = -0.0947`), por lo que el despliegue escolar exige una cadencia mínima de dos sesiones semanales.
+1. **Dependencia de la tasa de olvido individual ($\delta$, $\beta = -0.509$, $\Delta R^2 = 0.251$):** es el factor que más reduce la ganancia. Cuando el olvido se duplica (`2.0×`), ninguna secuenciación compensa la pérdida entre sesiones (`LG = -0.0947`), por lo que el despliegue escolar exige una cadencia mínima de dos sesiones semanales.
 2. **Efecto techo en estudiantes de alto dominio inicial ($\bar{\theta}_0 > 0.58$):** los estudiantes muy avanzados (como el caso `student_id = 17`, $\bar{\theta}_0 = 0.813$) sufren pérdida neta por falta de textos suficientemente desafiantes en el banco paramétrico. El Corpus Lector PE definitivo debe incluir lecturas de nivel 2 calibradas en $b \ge 0.85$.
-3. **Asimetría de errores por competencia ($R^2_{\mathrm{err}} = 0.238$):** los estudiantes con baja comprensión crítica inicial ($\theta_{0,\mathrm{cri}}$, $\beta_{\mathrm{err}} = -0.370$) cometen significativamente más errores que aquellos con baja comprensión inferencial ($\beta_{\mathrm{err}} = -0.100$).
-4. **Resiliencia ante fatiga ($\alpha_f$, $\beta_{\mathrm{LG}} = 0.000$):** aunque los alumnos vulnerables a la fatiga cometen más errores ($\beta_{\mathrm{err}} = +0.104$), el escudo CMDP neutraliza su impacto sobre la ganancia final; desactivar el escudo incrementa la racha máxima media de errores en `+9.1 %`.
+3. **Asimetría de errores por competencia ($R^2_{\mathrm{err}} = 0.198$):** los estudiantes con baja comprensión crítica inicial ($\theta_{0,\mathrm{cri}}$, $\beta_{\mathrm{err}} = -0.315$, $\Delta R^2 = 0.098$) cometen significativamente más errores que aquellos con baja comprensión literal ($\beta_{\mathrm{err}} = -0.179$) o inferencial ($\beta_{\mathrm{err}} = -0.191$).
+4. **Resiliencia ante fatiga ($\alpha_f$, $\beta_{\mathrm{LG}} = -0.013$, $\Delta R^2 = 0.000$):** aunque los alumnos vulnerables a la fatiga cometen más errores ($\beta_{\mathrm{err}} = +0.103$), el escudo CMDP neutraliza su impacto sobre la ganancia final; desactivar el escudo incrementa la racha máxima media de errores en `+9.1 %`.
 5. **Brecha *in silico* vs. aula real:** toda la evidencia cuantitativa actual corresponde a entornos simulados (IRT-3PL y BKT). La transferencia ecológica a escolares peruanos requiere completar la calibración por jueces expertos ($\kappa \ge 0.75$) y la Fase B cuasiexperimental.

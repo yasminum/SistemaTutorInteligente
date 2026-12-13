@@ -17,6 +17,7 @@ import concurrent.futures
 import json
 import os
 import time
+import tracemalloc
 from pathlib import Path
 import numpy as np
 
@@ -175,13 +176,31 @@ def _simulate_pedagogical_episode(profile, policy_mode, runner_opt, runner_birt,
     return out
 
 
+class _FrozenAgent:
+    def __init__(self, W, wa):
+        self.W = np.array(W, dtype=np.float64)
+        self.wa = np.array(wa, dtype=np.float64)
+
+    def _logits(self, xs1, phi):
+        return self.W @ xs1 + phi @ self.wa
+
+
+class _FrozenRunner:
+    def __init__(self, fb, scaler, W, wa):
+        self.fb = fb
+        self.scaler = scaler
+        self.agent = _FrozenAgent(W, wa)
+
+
 def _train_frozen_pair(fold):
     bank = ItemBank(CFG["bank_seed"])
     r_opt = make_runner_s12("S12_D2_L2_Opt", fold, 0, bank)
     r_opt.train()
     r_birt = make_runner_s12("S12_BayesianIRT_Pretest9", fold, 0, bank)
     r_birt.train()
-    return (fold, r_opt, r_birt)
+    f_opt = _FrozenRunner(r_opt.fb, r_opt.scaler, r_opt.agent.W, r_opt.agent.wa)
+    f_birt = _FrozenRunner(r_birt.fb, r_birt.scaler, r_birt.agent.W, r_birt.agent.wa)
+    return (fold, f_opt, f_birt)
 
 
 def compute_univariate_slicing(cohort, ep_rows_by_policy):
@@ -430,9 +449,20 @@ def benchmark_latency_and_capacity(runner_birt, bank, b_adj_all, a3, n_iters=150
         st["throughput_req_s"] = round(float(n_conc / (st["mean_ms"] / 1000.0)), 1)
         load_steps[str(n_conc)] = st
 
+    # Memoria RAM del pipeline de inferencia congelado (Slide 6 Maestria2_IA12)
+    tracemalloc.start()
+    _w_copy = runner_birt.agent.W.copy()
+    _wa_copy = runner_birt.agent.wa.copy()
+    _phi_tmp = runner_birt.fb.action_features(birt.theta)
+    _, peak_bytes = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    del _w_copy, _wa_copy, _phi_tmp
+
     return {
         "slo_target_p95_ms": 150.0,
         "slo_target_error_pct": 0.5,
+        "model_params_count": int(runner_birt.agent.W.size + runner_birt.agent.wa.size),
+        "inference_peak_ram_kb": round(float(peak_bytes / 1024.0), 2),
         "stages_ms": stages,
         "micro_batching": batch_results,
         "classroom_burst_load": load_steps,
@@ -524,7 +554,7 @@ def make_all_figures(s14_data, s13_data, s12_data, out_dir):
     ax.barh(y - h / 2, b_err, height=h, color=ORANGE, alpha=0.90, label=f"Impacto sobre tasa de error (R²={drv['r2_err_total']:.2f})")
     ax.set_yticks(y)
     ax.set_yticklabels([f["label"] for f in feats], fontsize=9, color="#1e293b")
-    ax.set_xlabel("Magnitud de efecto estandarizado |β| (regresión múltiple sobre 540 episodios)", fontsize=8.8)
+    ax.set_xlabel("Magnitud de efecto estandarizado |β| (regresión múltiple, 900 episodios)", fontsize=8.8)
     ax.set_title("A · ¿Qué característica del alumno virtual explica más los errores?", fontsize=10, fontweight="bold", loc="left")
     ax.legend(fontsize=8.2, loc="lower right", frameon=True, facecolor="white")
     for idx, f in enumerate(feats):
@@ -535,7 +565,7 @@ def make_all_figures(s14_data, s13_data, s12_data, out_dir):
     ax.set_xlim(0, max(b_lg + b_err) + 0.14)
     clean_ax(ax)
 
-    # Panel B: Trayectoria paso a paso del estudiante asimetrico #68 (competencia critica rezagada theta_3)
+    # Panel B: Trayectoria promedio (30 episodios, IC 95%) del estudiante asimetrico #68 (theta_3 rezagada)
     ax = axes[1]
     steps = np.arange(HORIZON + 1)
     for mode, col, ls, lbl in [
@@ -544,13 +574,16 @@ def make_all_figures(s14_data, s13_data, s12_data, out_dir):
         ("Final_S14_SinOraculo", ORANGE, "-", "Final S14 sin oráculo (BayesIRT+Mit)"),
         ("Final_S14_ConOraculo", GREEN, "-", "Final S14 con oráculo (D2_L2+Mit)"),
     ]:
-        t_arr = np.array(traj[mode]["traj"])
-        lg_v = traj[mode]["lg"]
-        ax.plot(steps, t_arr[:, 2], color=col, linestyle=ls, linewidth=2.2, label=f"{lbl} (LG={lg_v:+.3f})")
+        mean_c = np.array(traj[mode]["theta3_mean"])
+        lo_c = np.array(traj[mode]["theta3_ci_low"])
+        hi_c = np.array(traj[mode]["theta3_ci_high"])
+        lg_v = traj[mode]["lg_mean"]
+        ax.plot(steps, mean_c, color=col, linestyle=ls, linewidth=2.2, label=f"{lbl} (LG={lg_v:+.3f})")
+        ax.fill_between(steps, lo_c, hi_c, color=col, alpha=0.14)
     ax.set_xlabel("Paso de la sesión (t = 0 .. 50 ítems)", fontsize=9)
-    ax.set_ylabel("Dominio en comprensión crítica θ₃(t)", fontsize=9)
-    ax.set_title("B · Recuperación de competencia rezagada (alumno #68: θ₀=[0.69, 0.97, 0.14])", fontsize=10, fontweight="bold", loc="left")
-    ax.legend(fontsize=8.0, loc="upper left", frameon=True, facecolor="white")
+    ax.set_ylabel("Dominio medio en comprensión crítica θ₃(t) (IC 95 %)", fontsize=9)
+    ax.set_title("B · Recuperación de competencia rezagada (alumno #68, 30 réplicas)", fontsize=10, fontweight="bold", loc="left")
+    ax.legend(fontsize=7.9, loc="upper left", frameon=True, facecolor="white")
     clean_ax(ax)
 
     plt.tight_layout()
@@ -606,7 +639,7 @@ def make_all_figures(s14_data, s13_data, s12_data, out_dir):
     ax.plot(nc_list, c_p95, "-s", color=ORANGE, linewidth=2.0, label="p95 (ms)")
     ax.plot(nc_list, c_p99, "--^", color="#b91c1c", linewidth=1.6, label="p99 (ms)")
     ax.axhline(150.0, color="#b91c1c", linestyle=":", linewidth=1.3, label="SLO objetivo (< 150 ms)")
-    ax.annotate(f"100 alumnos: p95 = {c_p95[-1]:.2f} ms\n(17× debajo del SLO)",
+    ax.annotate(f"100 alumnos: p95 = {c_p95[-1]:.2f} ms\n({150.0 / c_p95[-1]:.0f}× debajo del SLO)",
                 xy=(100, c_p95[-1]), xytext=(52, 46),
                 arrowprops=dict(arrowstyle="->", color="#334155", lw=1.0),
                 fontsize=7.8, fontweight="bold", color="#0f172a",
@@ -686,7 +719,7 @@ def make_all_figures(s14_data, s13_data, s12_data, out_dir):
     ax.axvline(0.0, color="#334155", linewidth=1.0)
     ax.set_yticks(yb)
     ax.set_yticklabels([r[0] for r in rows_b], fontsize=8.5, color="#1e293b")
-    ax.set_xlabel("Ganancia LG con IC 95 % bootstrap (n = 180 alumnos virtuales)", fontsize=8.5)
+    ax.set_xlabel("Ganancia LG con IC 95 % bootstrap (180 alumnos × 5 folds = 900 episodios)", fontsize=8.5)
     ax.set_title("B · Final S14 sin oráculo vs. BAU por perfil pedagógico extremo", fontsize=9.8, fontweight="bold", loc="left")
     ax.legend(fontsize=7.6, loc="upper left", frameon=True, facecolor="white")
     clean_ax(ax)
@@ -706,19 +739,22 @@ def main():
     b_adj_all = bank.b[None, :, :] + LEVEL_SHIFT[:, None, None]
     a3 = bank.a[None, :, :]
 
-    print("[1/4] Entrenando y congelando los modelos de referencia (fold 0)...", flush=True)
-    _, r_opt, r_birt = _train_frozen_pair(0)
+    print("[1/4] Entrenando y congelando los 5 folds de referencia en paralelo...", flush=True)
+    with concurrent.futures.ProcessPoolExecutor(max_workers=min(5, args.workers)) as ex:
+        trained_folds = sorted(list(ex.map(_train_frozen_pair, range(5))), key=lambda x: x[0])
 
-    print("[2/4] Evaluando cohorte pedagogica (N = 180 alumnos x 3 reps = 540 episodios x 4 politicas)...", flush=True)
+    print("[2/4] Evaluando cohorte pedagogica (N = 180 alumnos x 5 folds = 900 episodios x 4 politicas)...", flush=True)
     cohort = generate_pedagogical_cohort(n_students=180, seed=2027)
     policies = ["BAU_Curriculo_Fijo", "Baseline_S12_D2_L2_Opt", "Final_S14_SinOraculo", "Final_S14_ConOraculo"]
     ep_rows_by_pol = {p: [] for p in policies}
-    for prof in cohort:
-        for rep in range(3):
+    for f_idx, r_opt, r_birt in trained_folds:
+        for prof in cohort:
             for pol in policies:
                 ep_rows_by_pol[pol].append(
-                    _simulate_pedagogical_episode(prof, pol, r_opt, r_birt, bank, rep, b_adj_all, a3)
+                    _simulate_pedagogical_episode(prof, pol, r_opt, r_birt, bank, f_idx, b_adj_all, a3)
                 )
+
+    r_opt, r_birt = trained_folds[0][1], trained_folds[0][2]
 
     cohort_global = {}
     for pol in policies:
@@ -726,7 +762,7 @@ def main():
         ci["err_rate"] = round(float(np.mean([r["err_rate"] for r in ep_rows_by_pol[pol]])), 4)
         ci["neg_pct"] = round(float(np.mean([r["lg"] < 0 for r in ep_rows_by_pol[pol]]) * 100.0), 2)
         cohort_global[pol] = ci
-        print(f"  [COHORTE 180] {pol:24s}: LG={ci['mean']:+.4f} [{ci['ci_low']:+.4f}, {ci['ci_high']:+.4f}] | "
+        print(f"  [COHORTE 180x5f] {pol:24s}: LG={ci['mean']:+.4f} [{ci['ci_low']:+.4f}, {ci['ci_high']:+.4f}] | "
               f"err={ci['err_rate']:.3f} | %LG<0={ci['neg_pct']:.1f}%")
 
     univariate_slicing = compute_univariate_slicing(cohort, ep_rows_by_pol)
@@ -736,24 +772,39 @@ def main():
     for f in error_drivers_birt["features"]:
         print(f"    {f['label']:18s}: beta_LG={f['beta_lg']:+.3f} (dR2={f['delta_r2_lg']:.3f}) | beta_ERR={f['beta_err']:+.3f} (dR2={f['delta_r2_err']:.3f})")
 
-    print("[3/4] Ejecutando experimento ceteris paribus (una variable a la vez) y trayectoria alumno #68...", flush=True)
+    print("[3/4] Ejecutando experimento ceteris paribus (una variable a la vez) y trayectoria media alumno #68 (30 reps)...", flush=True)
     cp_results = compute_ceteris_paribus(r_opt, r_birt, bank, b_adj_all, a3)
 
     prof_68 = {"sid": 68, "theta0": [0.6856, 0.9738, 0.1385], "u_learn": 0.035, "delta_forget": 0.0030, "alpha_fatigue": 0.05}
     traj_68 = {}
     for pol in policies:
-        traj_68[pol] = _simulate_pedagogical_episode(prof_68, pol, r_opt, r_birt, bank, 0, b_adj_all, a3, track_traj=True)
+        all_t3, all_lg = [], []
+        for rep in range(30):
+            f_use = trained_folds[rep % 5]
+            ep = _simulate_pedagogical_episode(prof_68, pol, f_use[1], f_use[2], bank, rep, b_adj_all, a3, track_traj=True)
+            all_t3.append([step[2] for step in ep["traj"]])
+            all_lg.append(ep["lg"])
+        arr_t3 = np.array(all_t3)
+        se = 1.96 * arr_t3.std(axis=0, ddof=1) / np.sqrt(len(arr_t3))
+        m_t3 = arr_t3.mean(axis=0)
+        traj_68[pol] = {
+            "lg_mean": round(float(np.mean(all_lg)), 4),
+            "theta3_mean": [round(float(x), 4) for x in m_t3],
+            "theta3_ci_low": [round(float(x), 4) for x in (m_t3 - se)],
+            "theta3_ci_high": [round(float(x), 4) for x in (m_t3 + se)],
+        }
 
     print("[4/4] Ejecutando perfilado de latencia por etapa, micro-batching y carga concurrente escolar...", flush=True)
     lat_data = benchmark_latency_and_capacity(r_birt, bank, b_adj_all, a3, n_iters=1500)
     print(f"  [LATENCIA] Individual p50={lat_data['stages_ms']['total_individual']['p50_ms']:.3f}ms, "
-          f"p95={lat_data['stages_ms']['total_individual']['p95_ms']:.3f}ms | "
+          f"p95={lat_data['stages_ms']['total_individual']['p95_ms']:.3f}ms, RAM={lat_data['inference_peak_ram_kb']:.1f}KB | "
           f"100 alumnos en rafaga p95={lat_data['classroom_burst_load']['100']['p95_ms']:.2f}ms (SLO < 150 ms)")
 
     out_data = {
         "cfg": CFG,
         "cohort_n_students": len(cohort),
-        "cohort_n_episodes_per_policy": len(cohort) * 3,
+        "cohort_n_folds": 5,
+        "cohort_n_episodes_per_policy": len(cohort) * 5,
         "cohort_global_summary": cohort_global,
         "univariate_slicing_cohort": univariate_slicing,
         "ceteris_paribus": cp_results,
