@@ -73,7 +73,7 @@ Medimos la latencia y la huella de memoria en CPU local (sin GPU, `N = 1 500` de
 
 ## 4. Protocolo de prueba con stakeholder (docentes de Comunicación) y despliegue mínimo
 
-Para validar la utilidad percibida en el contexto real del aula con el menor riesgo operativo (modo **Usabilidad guiada en laboratorio + *think-aloud***, antes de intervenir con menores), se ha desplegado el prototipo web autocontenido sobre los pesos congelados (`app/tutor_lector_pe.html`, rama `gh-pages` lista para despliegue gratuito en Vercel / GitHub Pages):
+Para validar la utilidad percibida en el contexto real del aula con el menor riesgo operativo (modo **Usabilidad guiada en laboratorio + *think-aloud***, antes de intervenir con menores), se ha desplegado el prototipo web autocontenido sobre los pesos congelados en **[`https://tutor-lector-pe.vercel.app`](https://tutor-lector-pe.vercel.app)** (código fuente en `app/tutor_lector_pe.html`, con paleta UX de alto enfoque para adolescentes, modo claro/oscuro y `Modo Investigador` en tiempo real):
 
 1. **Guion de validación con 3 docentes de Comunicación (20 min por sesión):**
    * *Contexto (2 min):* presentación del objetivo pedagógico y del flujo pretest (9 ítems) $\to$ práctica adaptativa.
