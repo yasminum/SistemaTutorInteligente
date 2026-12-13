@@ -75,6 +75,13 @@ class TestSemana14DeploymentChecks(unittest.TestCase):
         self.assertEqual(lat["classroom_burst_load"]["675_vectorizado_b32"]["error_rate_pct"], 0.0)
         self.assertLess(lat["inference_peak_ram_kb"], 5000.0)
 
+    def test_student_ui_prototype_present(self):
+        ui_path = ROOT / "app" / "tutor_lector_pe.html"
+        self.assertTrue(ui_path.exists(), "Falta app/tutor_lector_pe.html")
+        txt = ui_path.read_text(encoding="utf-8")
+        self.assertIn("-1.5728", txt)
+        self.assertIn("1.0297", txt)
+
 
 if __name__ == "__main__":
     unittest.main()

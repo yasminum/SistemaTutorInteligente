@@ -5,7 +5,7 @@
 *Rama de cierre experimental: `feat/semana14-resultados-finales-y-tarjetas` (resultados congelados, slicing univariado, latencia/SLO, Model Card y Data Card)*
 
 [![Open In Colab (Semana 14)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yasminum/SistemaTutorInteligente/blob/feat/semana14-resultados-finales-y-tarjetas/notebooks/07_Resultados_Finales_Slicing_Univariado_Latencia_y_Tarjetas.ipynb)
-![Pruebas de fuga y contrato](https://img.shields.io/badge/tests_unitarios-6%2F6_PASS-00B3A4)
+![Pruebas de fuga y contrato](https://img.shields.io/badge/tests_unitarios-7%2F7_PASS-00B3A4)
 ![Sin oráculo](https://img.shields.io/badge/Final_S14_sin_%CE%B8*-100.4%25_Or%C3%A1culo_(%2B0.0413)-EA580C)
 ![Con oráculo](https://img.shields.io/badge/Final_S14_con_%CE%B8*-132.5%25_Or%C3%A1culo_(%2B0.0545)-16A34A)
 ![SLO](https://img.shields.io/badge/SLO_675_alumnos-p95_33.2ms_%3C_150ms-2B7BBA)

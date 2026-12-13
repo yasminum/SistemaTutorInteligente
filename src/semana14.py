@@ -479,17 +479,17 @@ def compute_error_drivers(cohort, ep_rows):
 
 def benchmark_latency_and_capacity(runner_birt, bank, b_adj_all, a3, n_iters=1500):
     """
-    Protocolo reproducible de perfilado (Maestria2_IA12.pptx Slides 5-6):
+    Protocolo reproducible de perfilado operativo en CPU local:
       - Latencia por etapa: actualizacion Bayesiana IRT, construccion Phi(s,a), inferencia PPO,
         post-proceso mitigacion S13 y total (p50, p95, p99 en ms).
       - Micro-batching (batch = 1, 8, 16, 32) y throughput (req/s).
-      - Simulacion de carga concurrente escolar (10, 30, 50, 100 estudiantes) frente a SLO < 150 ms.
+      - Simulacion de carga concurrente institucional (10 a 675 estudiantes) frente a SLO < 150 ms.
     """
     birt = PretestBayesianIRTTracker(pretest_items_per_skill=3)
     rng = np.random.default_rng(2026)
 
     t_irt, t_phi, t_ppo, t_post, t_tot = [], [], [], [], []
-    # Warmup (Slide 15: precargar modelo)
+    # Calentamiento previo del pipeline para estabilizar caches de inferencia
     for _ in range(50):
         birt.update(1, 1.5, 0.4, 0)
         _ = runner_birt.fb.action_features(birt.theta)
@@ -599,7 +599,7 @@ def benchmark_latency_and_capacity(runner_birt, bank, b_adj_all, a3, n_iters=150
     st_vec["throughput_req_s"] = round(float(675.0 / (st_vec["mean_ms"] / 1000.0)), 1)
     load_steps["675_vectorizado_b32"] = st_vec
 
-    # Memoria RAM del pipeline de inferencia congelado (Slide 6 Maestria2_IA12)
+    # Memoria RAM pico del pipeline de inferencia congelado
     tracemalloc.start()
     _w_copy = runner_birt.agent.W.copy()
     _wa_copy = runner_birt.agent.wa.copy()
@@ -658,18 +658,19 @@ def make_all_figures(s14_data, s13_data, s12_data, out_dir):
     fig, axes = plt.subplots(2, 3, figsize=(15.5, 7.6), dpi=180)
     for ax, (vkey, title) in zip(axes.flat, panels):
         lvls = list(cp[vkey].keys())
-        x = np.arange(len(lvls))
-        for pol, col, mk, lbl in [
-            ("BAU_Curriculo_Fijo", GRAY, "^", "BAU: Currículo fijo"),
-            ("Baseline_S12_D2_L2_Opt", BLUE, "o", "Baseline S12 (con θ*)"),
-            ("Final_S14_SinOraculo", ORANGE, "s", "Final S14 sin oráculo (BayesIRT+Mit)"),
-            ("Final_S14_ConOraculo", GREEN, "D", "Final S14 con oráculo (D2_L2+Mit)"),
+        x = np.arange(len(lvls), dtype=np.float64)
+        for pol, col, fmt, mfc, dx, zo, lbl in [
+            ("BAU_Curriculo_Fijo", GRAY, "-^", GRAY, -0.06, 2, "BAU: Currículo fijo"),
+            ("Baseline_S12_D2_L2_Opt", BLUE, "--o", "white", -0.025, 4, "Baseline S12 (con θ*)"),
+            ("Final_S14_SinOraculo", ORANGE, "-s", ORANGE, 0.0, 3, "Final S14 sin oráculo (BayesIRT+Mit)"),
+            ("Final_S14_ConOraculo", GREEN, "-D", GREEN, 0.035, 5, "Final S14 con oráculo (D2_L2+Mit)"),
         ]:
             ms = [cp[vkey][lv][pol]["mean"] for lv in lvls]
             lo = [cp[vkey][lv][pol]["mean"] - cp[vkey][lv][pol]["ci_low"] for lv in lvls]
             hi = [cp[vkey][lv][pol]["ci_high"] - cp[vkey][lv][pol]["mean"] for lv in lvls]
-            ax.errorbar(x, ms, yerr=[lo, hi], fmt=f"-{mk}", color=col, linewidth=1.9, markersize=5.2,
-                        capsize=3, label=lbl, alpha=0.95)
+            ax.errorbar(x + dx, ms, yerr=[lo, hi], fmt=fmt, color=col, markerfacecolor=mfc,
+                        markeredgewidth=1.3, linewidth=1.9, markersize=5.4,
+                        capsize=3, label=lbl, alpha=0.95, zorder=zo)
         ax.axhline(0.0, color="#94a3b8", linewidth=0.9, linestyle="--")
         ax.set_xticks(x)
         ax.set_xticklabels(lvls, fontsize=8.3)
@@ -842,7 +843,7 @@ def make_all_figures(s14_data, s13_data, s12_data, out_dir):
     ax.legend(fontsize=7.6, loc="lower right", frameon=True, facecolor="white")
     clean_ax(ax)
 
-    # Panel B: Slicing univariado en la cohorte pedagogica (180 alumnos): ventaja del Final S14 sin oraculo vs BAU
+    # Panel B: Slicing univariado en la cohorte institucional (675 alumnos x 5 folds): ventaja del Final S14 sin oraculo vs BAU
     ax = axes[1]
     u_sl = s14_data["univariate_slicing_cohort"]
     rows_b = [
