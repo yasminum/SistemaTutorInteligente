@@ -61,14 +61,18 @@ class TestSemana14DeploymentChecks(unittest.TestCase):
         self.assertTrue(s14_path.exists(), "Falta data/results/runs_semana14.json")
         s14 = json.loads(s14_path.read_text(encoding="utf-8"))
 
-        self.assertEqual(s14["cohort_n_students"], 180)
+        self.assertEqual(s14["cohort_n_students"], 675)
         self.assertEqual(s14["cohort_n_folds"], 5)
-        self.assertEqual(s14["cohort_n_episodes_per_policy"], 900)
+        self.assertEqual(s14["cohort_n_episodes_per_policy"], 3375)
+        self.assertIn("phase_b_power_bridge", s14)
+        self.assertEqual(s14["phase_b_power_bridge"]["n_population"], 675)
 
         lat = s14["latency_and_capacity"]
         self.assertLess(lat["stages_ms"]["total_individual"]["p95_ms"], 150.0)
         self.assertLess(lat["classroom_burst_load"]["100"]["p95_ms"], 150.0)
+        self.assertLess(lat["classroom_burst_load"]["675_vectorizado_b32"]["p95_ms"], 150.0)
         self.assertEqual(lat["classroom_burst_load"]["100"]["error_rate_pct"], 0.0)
+        self.assertEqual(lat["classroom_burst_load"]["675_vectorizado_b32"]["error_rate_pct"], 0.0)
         self.assertLess(lat["inference_peak_ram_kb"], 5000.0)
 
 

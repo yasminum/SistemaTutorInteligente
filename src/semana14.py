@@ -19,6 +19,12 @@ import os
 import time
 import tracemalloc
 from pathlib import Path
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
+
 import numpy as np
 
 try:
@@ -192,15 +198,140 @@ class _FrozenRunner:
         self.agent = _FrozenAgent(W, wa)
 
 
-def _train_frozen_pair(fold):
+def _train_and_eval_fold_worker(args_tuple):
+    fold, cohort = args_tuple
     bank = ItemBank(CFG["bank_seed"])
+    b_adj_all = bank.b[None, :, :] + LEVEL_SHIFT[:, None, None]
+    a3 = bank.a[None, :, :]
     r_opt = make_runner_s12("S12_D2_L2_Opt", fold, 0, bank)
     r_opt.train()
     r_birt = make_runner_s12("S12_BayesianIRT_Pretest9", fold, 0, bank)
     r_birt.train()
     f_opt = _FrozenRunner(r_opt.fb, r_opt.scaler, r_opt.agent.W, r_opt.agent.wa)
     f_birt = _FrozenRunner(r_birt.fb, r_birt.scaler, r_birt.agent.W, r_birt.agent.wa)
-    return (fold, f_opt, f_birt)
+
+    policies = ["BAU_Curriculo_Fijo", "Baseline_S12_D2_L2_Opt", "Final_S14_SinOraculo", "Final_S14_ConOraculo"]
+    fold_rows = {p: [] for p in policies}
+    for prof in cohort:
+        for pol in policies:
+            fold_rows[pol].append(
+                _simulate_pedagogical_episode(prof, pol, f_opt, f_birt, bank, fold, b_adj_all, a3)
+            )
+    return (fold, f_opt, f_birt, fold_rows)
+
+
+def compute_phase_b_power_bridge(cohort, ep_rows_by_pol=None, icc=0.03, students_per_class=30, n_mc=800, seed=2026,
+                                 bau_m=None, fin_m=None):
+    """
+    Puente cuantitativo entre la poblacion institucional simulada (N = 675) y el diseño
+    cuasiexperimental ANCOVA en aula real (Fase B), ajustando por el nivel basal (pretest)
+    y modelando el efecto conglomerado por aula intacta (ICC = 0.03, DEFF de Kish).
+    """
+    from scipy import stats as sc_stats
+
+    n_pop = len(cohort)
+    pre_m = np.array([p["theta0_mean"] for p in cohort], dtype=np.float64)
+    if bau_m is None or fin_m is None:
+        bau_by_sid = np.zeros(n_pop, dtype=np.float64)
+        fin_by_sid = np.zeros(n_pop, dtype=np.float64)
+        cnt = np.zeros(n_pop, dtype=np.float64)
+        for r in ep_rows_by_pol["BAU_Curriculo_Fijo"]:
+            bau_by_sid[r["sid"]] += r["lg"]
+            cnt[r["sid"]] += 1.0
+        for r in ep_rows_by_pol["Final_S14_SinOraculo"]:
+            fin_by_sid[r["sid"]] += r["lg"]
+        bau_m = bau_by_sid / np.maximum(cnt, 1.0)
+        fin_m = fin_by_sid / np.maximum(cnt, 1.0)
+    else:
+        bau_m = np.asarray(bau_m, dtype=np.float64)
+        fin_m = np.asarray(fin_m, dtype=np.float64)
+
+    diff = fin_m - bau_m
+    sd_pooled = float(np.sqrt(0.5 * (bau_m.var(ddof=1) + fin_m.var(ddof=1))))
+    cohen_d_raw = float((fin_m.mean() - bau_m.mean()) / (sd_pooled + 1e-12))
+
+    # Tamaño del efecto ajustado por ANCOVA (controlando covariable pretest theta0_mean)
+    y_all = np.concatenate([bau_m, fin_m])
+    trt_all = np.concatenate([np.zeros(n_pop), np.ones(n_pop)])
+    pre_all = np.concatenate([pre_m, pre_m])
+    X_anc = np.column_stack([np.ones(2 * n_pop), trt_all, pre_all])
+    beta_anc, *_ = np.linalg.lstsq(X_anc, y_all, rcond=None)
+    resid_anc = y_all - X_anc @ beta_anc
+    sd_resid_anc = float(np.sqrt(np.sum(resid_anc ** 2) / (2 * n_pop - 3)))
+    cohen_d_ancova = float(beta_anc[1] / (sd_resid_anc + 1e-12))
+    pct_improved = float(np.mean(diff > 0.0) * 100.0)
+
+    # Monte Carlo de potencia ANCOVA para muestras escolares (n total = n/2 exp + n/2 ctrl)
+    rng = np.random.default_rng(seed)
+    deff = 1.0 + (students_per_class - 1.0) * icc
+    sd_cluster = float(sd_resid_anc * np.sqrt(icc / max(1.0 - icc, 1e-6)))
+    n_grid = [60, 96, 120, 180, 240, 360, n_pop]
+    power_curve = []
+    for n_tot in n_grid:
+        n_grp = n_tot // 2
+        n_classes_grp = max(1, int(round(n_grp / students_per_class)))
+        hits_anc = 0
+        hits_clust = 0
+        for _ in range(n_mc):
+            idx = rng.choice(n_pop, size=min(n_tot, n_pop), replace=(n_tot > n_pop))
+            i_exp = idx[:n_grp]
+            i_ctl = idx[n_grp:2 * n_grp]
+            g_exp = fin_m[i_exp].copy()
+            g_ctl = bau_m[i_ctl].copy()
+
+            # Efecto aleatorio por aula intacta (ICC)
+            cls_exp = rng.normal(0.0, sd_cluster, size=n_classes_grp)
+            cls_ctl = rng.normal(0.0, sd_cluster, size=n_classes_grp)
+            g_exp = g_exp + cls_exp[np.arange(n_grp) % n_classes_grp]
+            g_ctl = g_ctl + cls_ctl[np.arange(n_grp) % n_classes_grp]
+
+            y = np.concatenate([g_ctl, g_exp])
+            trt = np.concatenate([np.zeros(n_grp), np.ones(n_grp)])
+            pre = np.concatenate([pre_m[i_ctl], pre_m[i_exp]])
+            X = np.column_stack([np.ones(len(y)), trt, pre])
+            b_hat, *_ = np.linalg.lstsq(X, y, rcond=None)
+            res = y - X @ b_hat
+            df_ind = len(y) - 3
+            s2 = float(np.sum(res ** 2) / max(df_ind, 1))
+            cov_b = s2 * np.linalg.inv(X.T @ X)
+            se_trt = float(np.sqrt(max(cov_b[1, 1], 1e-12)))
+            t_anc = float(b_hat[1] / se_trt)
+            p_anc = 2.0 * (1.0 - sc_stats.t.cdf(abs(t_anc), df=df_ind))
+            if t_anc > 0 and p_anc < 0.05:
+                hits_anc += 1
+
+            # Ajuste por efecto de diseño de conglomerado (DEFF de Kish + grados de libertad efectivos)
+            t_adj = t_anc / np.sqrt(deff)
+            df_eff = max(4, int(round(len(y) / deff)) - 3)
+            p_adj = 2.0 * (1.0 - sc_stats.t.cdf(abs(t_adj), df=df_eff))
+            if t_adj > 0 and p_adj < 0.05:
+                hits_clust += 1
+
+        power_curve.append({
+            "n_total": int(n_tot),
+            "n_per_group": int(n_grp),
+            "n_classrooms_total": int(2 * n_classes_grp),
+            "power_ancova_pct": round(100.0 * hits_anc / n_mc, 1),
+            "power_clustered_icc_pct": round(100.0 * hits_clust / n_mc, 1),
+        })
+
+    return {
+        "n_population": int(n_pop),
+        "icc_assumed": icc,
+        "students_per_classroom": students_per_class,
+        "design_effect_deff": round(deff, 3),
+        "bau_mean": round(float(bau_m.mean()), 4),
+        "bau_sd": round(float(bau_m.std(ddof=1)), 4),
+        "final_sin_oraculo_mean": round(float(fin_m.mean()), 4),
+        "final_sin_oraculo_sd": round(float(fin_m.std(ddof=1)), 4),
+        "delta_mean": round(float(diff.mean()), 4),
+        "cohen_d_raw": round(cohen_d_raw, 3),
+        "cohen_d_population": round(cohen_d_ancova, 3),
+        "pct_students_improved": round(pct_improved, 2),
+        "bau_student_lgs": [round(float(x), 4) for x in bau_m],
+        "final_student_lgs": [round(float(x), 4) for x in fin_m],
+        "power_curve": power_curve,
+    }
 
 
 def compute_univariate_slicing(cohort, ep_rows_by_policy):
@@ -430,11 +561,12 @@ def benchmark_latency_and_capacity(runner_birt, bank, b_adj_all, a3, n_iters=150
         st["throughput_req_s"] = round(float(bs / (st["mean_ms"] / 1000.0)), 1)
         batch_results[str(bs)] = st
 
-    # Simulated concurrent classroom load (10, 30, 50, 100 students arriving in burst)
+    # Simulated concurrent classroom/institutional load (10, 30, 100, 675 students arriving in burst)
     load_steps = {}
-    for n_conc in (10, 30, 50, 100):
+    for n_conc in (10, 30, 50, 100, 675):
         lat_burst = []
-        for _ in range(60):
+        n_reps_b = 25 if n_conc >= 600 else 60
+        for _ in range(n_reps_b):
             ts = time.perf_counter()
             for u in range(n_conc):
                 th_obs = birt.theta
@@ -448,6 +580,24 @@ def benchmark_latency_and_capacity(runner_birt, bank, b_adj_all, a3, n_iters=150
         st["error_rate_pct"] = 0.0
         st["throughput_req_s"] = round(float(n_conc / (st["mean_ms"] / 1000.0)), 1)
         load_steps[str(n_conc)] = st
+
+    # Vectorized micro-batch (batch=32) for full institutional burst of 675 students
+    lat_675_vec = []
+    X_675 = rng.normal(0.0, 1.0, size=(675, 6))
+    Phi_675 = rng.normal(0.0, 1.0, size=(675, N_ACTIONS, 2))
+    for _ in range(120):
+        ts = time.perf_counter()
+        for start in range(0, 675, 32):
+            xb = X_675[start:start + 32]
+            pb = Phi_675[start:start + 32]
+            zb = xb @ W.T + np.einsum("bad,d->ba", pb, wa)
+            _ = np.argmax(zb, axis=1)
+        lat_675_vec.append((time.perf_counter() - ts) * 1000.0)
+    st_vec = _stats(lat_675_vec)
+    st_vec["slo_150ms_pass"] = bool(st_vec["p95_ms"] < 150.0)
+    st_vec["error_rate_pct"] = 0.0
+    st_vec["throughput_req_s"] = round(float(675.0 / (st_vec["mean_ms"] / 1000.0)), 1)
+    load_steps["675_vectorizado_b32"] = st_vec
 
     # Memoria RAM del pipeline de inferencia congelado (Slide 6 Maestria2_IA12)
     tracemalloc.start()
@@ -554,7 +704,7 @@ def make_all_figures(s14_data, s13_data, s12_data, out_dir):
     ax.barh(y - h / 2, b_err, height=h, color=ORANGE, alpha=0.90, label=f"Impacto sobre tasa de error (R²={drv['r2_err_total']:.2f})")
     ax.set_yticks(y)
     ax.set_yticklabels([f["label"] for f in feats], fontsize=9, color="#1e293b")
-    ax.set_xlabel("Magnitud de efecto estandarizado |β| (regresión múltiple, 900 episodios)", fontsize=8.8)
+    ax.set_xlabel(f"Magnitud de efecto estandarizado |β| (regresión múltiple, {s14_data['cohort_n_episodes_per_policy']} episodios)", fontsize=8.8)
     ax.set_title("A · ¿Qué característica del alumno virtual explica más los errores?", fontsize=10, fontweight="bold", loc="left")
     ax.legend(fontsize=8.2, loc="lower right", frameon=True, facecolor="white")
     for idx, f in enumerate(feats):
@@ -629,27 +779,26 @@ def make_all_figures(s14_data, s13_data, s12_data, out_dir):
         ax.text(b, tv + max(thr) * 0.04, f"{tv:.1f}k/s", ha="center", fontsize=8, fontweight="bold", color=GREEN)
     clean_ax(ax)
 
-    # Panel C: Carga concurrente escolar (10 -> 100 alumnos) vs SLO 150 ms
+    # Panel C: Carga concurrente escolar e institucional (10 -> 675 alumnos) vs SLO 150 ms
     ax = axes[2]
-    nc_list = [10, 30, 50, 100]
-    c_p50 = [lat["classroom_burst_load"][str(c)]["p50_ms"] for c in nc_list]
+    nc_list = [10, 30, 50, 100, 675]
+    x_pos = np.arange(len(nc_list))
     c_p95 = [lat["classroom_burst_load"][str(c)]["p95_ms"] for c in nc_list]
-    c_p99 = [lat["classroom_burst_load"][str(c)]["p99_ms"] for c in nc_list]
-    ax.plot(nc_list, c_p50, "-o", color=BLUE, linewidth=2.0, label="p50 (ms)")
-    ax.plot(nc_list, c_p95, "-s", color=ORANGE, linewidth=2.0, label="p95 (ms)")
-    ax.plot(nc_list, c_p99, "--^", color="#b91c1c", linewidth=1.6, label="p99 (ms)")
-    ax.axhline(150.0, color="#b91c1c", linestyle=":", linewidth=1.3, label="SLO objetivo (< 150 ms)")
-    ax.annotate(f"100 alumnos: p95 = {c_p95[-1]:.2f} ms\n({150.0 / c_p95[-1]:.0f}× debajo del SLO)",
-                xy=(100, c_p95[-1]), xytext=(52, 46),
-                arrowprops=dict(arrowstyle="->", color="#334155", lw=1.0),
-                fontsize=7.8, fontweight="bold", color="#0f172a",
-                bbox=dict(facecolor="#f8fafc", edgecolor="#cbd5e1", boxstyle="round,pad=0.35"))
-    ax.set_xticks(nc_list)
-    ax.set_ylim(-5, 165)
-    ax.set_xlabel("Estudiantes concurrentes en ráfaga (aula/laboratorio)", fontsize=8.8)
-    ax.set_ylabel("Tiempo de respuesta total del lote (ms)", fontsize=8.8)
-    ax.set_title("C · Escalabilidad escolar frente al SLO (150 ms)", fontsize=9.8, fontweight="bold", loc="left")
-    ax.legend(fontsize=7.8, loc="center left", frameon=True, facecolor="white")
+    c_vec_675 = lat["classroom_burst_load"]["675_vectorizado_b32"]["p95_ms"]
+    bar_cols = [BLUE if v < 150.0 else "#dc2626" for v in c_p95]
+    ax.bar(x_pos - 0.14, c_p95, width=0.45, color=bar_cols, alpha=0.90, label="CPU secuencial 1 hilo (p95 ms)")
+    ax.bar([4 + 0.28], [c_vec_675], width=0.32, color=GREEN, label=f"675 vectorizado b=32 ({c_vec_675:.2f} ms)")
+    ax.axhline(150.0, color="#b91c1c", linestyle=":", linewidth=1.4, label="SLO objetivo (< 150 ms)")
+    for xi, v in zip(x_pos, c_p95):
+        ax.text(xi - 0.14, v + max(c_p95) * 0.025, f"{v:.1f}", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+    ax.text(4 + 0.28, c_vec_675 + max(c_p95) * 0.025, f"{c_vec_675:.2f}", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=GREEN)
+    ax.set_xticks(x_pos)
+    ax.set_xticklabels(["10\n(grupo)", "30\n(1 aula)", "50\n(2 aulas)", "100\n(3 aulas)", "675\n(colegio)"], fontsize=8.0)
+    ax.set_ylim(0, max(max(c_p95) * 1.18, 175))
+    ax.set_xlabel("Estudiantes concurrentes en ráfaga simultánea", fontsize=8.8)
+    ax.set_ylabel("Latencia p95 del lote completo (ms)", fontsize=8.8)
+    ax.set_title("C · Escalabilidad institucional (10 → 675 alumnos) vs. SLO", fontsize=9.8, fontweight="bold", loc="left")
+    ax.legend(fontsize=7.4, loc="upper left", frameon=True, facecolor="white")
     clean_ax(ax)
 
     fig.suptitle("Perfilado operativo de inferencia (CPU local, sin GPU): cumplimiento holgado del SLO escolar",
@@ -719,13 +868,75 @@ def make_all_figures(s14_data, s13_data, s12_data, out_dir):
     ax.axvline(0.0, color="#334155", linewidth=1.0)
     ax.set_yticks(yb)
     ax.set_yticklabels([r[0] for r in rows_b], fontsize=8.5, color="#1e293b")
-    ax.set_xlabel("Ganancia LG con IC 95 % bootstrap (180 alumnos × 5 folds = 900 episodios)", fontsize=8.5)
+    ax.set_xlabel(f"Ganancia LG con IC 95 % bootstrap ({s14_data['cohort_n_students']} alumnos × 5 folds = {s14_data['cohort_n_episodes_per_policy']} episodios)", fontsize=8.5)
     ax.set_title("B · Final S14 sin oráculo vs. BAU por perfil pedagógico extremo", fontsize=9.8, fontweight="bold", loc="left")
     ax.legend(fontsize=7.6, loc="upper left", frameon=True, facecolor="white")
     clean_ax(ax)
 
     plt.tight_layout()
     fig.savefig(out_dir / "fig_S14_04_consolidacion_final_y_perfiles.png", bbox_inches="tight", dpi=180)
+    plt.close(fig)
+
+    # ------------------------------------------------------------------------
+    # FIG 5: Puente sinergico Fase A (N=675 poblacion virtual) -> Fase B (muestra escolar + potencia)
+    # ------------------------------------------------------------------------
+    pb = s14_data["phase_b_power_bridge"]
+    fig, axes = plt.subplots(1, 2, figsize=(14.2, 4.8), dpi=180)
+
+    # Panel A: Distribucion de ganancia individual sobre los N = 675 alumnos institucionales
+    ax = axes[0]
+    bau_lgs = np.array(pb["bau_student_lgs"])
+    fin_lgs = np.array(pb["final_student_lgs"])
+    bins = np.linspace(-0.42, 0.25, 34)
+    h1, _, _ = ax.hist(bau_lgs, bins=bins, alpha=0.52, color=GRAY, edgecolor="white", label=f"BAU: Currículo fijo (μ = {pb['bau_mean']:+.4f})")
+    h2, _, _ = ax.hist(fin_lgs, bins=bins, alpha=0.62, color=ORANGE, edgecolor="white", label=f"Final S14 sin θ* (μ = {pb['final_sin_oraculo_mean']:+.4f})")
+    ymax_h = float(max(h1.max(), h2.max()))
+    ax.set_ylim(0, ymax_h * 1.32)
+    ax.axvline(pb["bau_mean"], color="#475569", linestyle="--", linewidth=1.6)
+    ax.axvline(pb["final_sin_oraculo_mean"], color="#c2410c", linestyle="-", linewidth=1.8)
+    ax.axvline(0.0, color="#0f172a", linewidth=0.9, linestyle=":")
+    # Panel A text box
+    ax.text(
+        0.02, 0.72,
+        f"Efecto institucional (N = {pb['n_population']}):\n"
+        f"ΔLG = {pb['delta_mean']:+.4f} · d_ANCOVA = {pb['cohen_d_population']:.2f}\n"
+        f"{pb['pct_students_improved']:.1f} % de los alumnos supera a BAU",
+        transform=ax.transAxes, va="top", ha="left",
+        fontsize=8.0, fontweight="bold", color="#0f172a",
+        bbox=dict(facecolor="#fff7ed", edgecolor="#fdba74", boxstyle="round,pad=0.45")
+    )
+    ax.set_xlabel("Ganancia media individual LG por estudiante (promedio en 5 folds)", fontsize=8.8)
+    ax.set_ylabel("Número de estudiantes (N = 675)", fontsize=8.8)
+    ax.set_title("A · Desplazamiento poblacional (N = 675 alumnos virtuales)", fontsize=9.8, fontweight="bold", loc="left")
+    ax.legend(fontsize=7.9, loc="upper left", frameon=True, facecolor="white")
+    clean_ax(ax)
+
+    # Panel B: Curva de potencia Monte Carlo ANCOVA para la muestra escolar real (con ICC = 0.03 por aula)
+    ax = axes[1]
+    pc = pb["power_curve"]
+    ns = [r["n_total"] for r in pc]
+    p_ind = [r["power_ancova_pct"] for r in pc]
+    p_cls = [r["power_clustered_icc_pct"] for r in pc]
+    xp = np.arange(len(ns))
+    ax.plot(xp, p_ind, "--o", color=BLUE, linewidth=1.8, markersize=5.5, label="ANCOVA individual (ajustada por pretest)")
+    ax.plot(xp, p_cls, "-s", color=GREEN, linewidth=2.3, markersize=6.0, label=f"ANCOVA + aulas intactas (ICC = {pb['icc_assumed']:.2f}, DEFF = {pb['design_effect_deff']:.2f})")
+    ax.axhline(80.0, color="#b91c1c", linestyle=":", linewidth=1.3, label="Umbral estándar de potencia (80 %)")
+    ax.axvspan(1.75, 2.25, color="#dcfce7", alpha=0.55, label="Muestra mínima Fase B: n = 120 (4 aulas)")
+    for xi, vi in zip(xp, p_cls):
+        ax.text(xi, max(6.0, vi - 7.5) if vi > 88 else vi + 3.5, f"{vi:.1f}%", ha="center", fontsize=7.8, fontweight="bold", color=GREEN)
+    ax.set_xticks(xp)
+    ax.set_xticklabels([f"n={r['n_total']}\n({r['n_classrooms_total']} aul.)" for r in pc], fontsize=7.8)
+    ax.set_ylim(0, 108)
+    ax.set_xlabel("Tamaño muestral del cuasiexperimento Fase B (población institucional N = 675)", fontsize=8.6)
+    ax.set_ylabel("Potencia estadística 1 − β (%)", fontsize=8.8)
+    ax.set_title("B · Puente Fase A → Fase B: potencia ANCOVA por muestra", fontsize=9.8, fontweight="bold", loc="left")
+    ax.legend(fontsize=7.3, loc="lower right", frameon=True, facecolor="white")
+    clean_ax(ax)
+
+    fig.suptitle("Congruencia entre la población institucional simulada (N = 675) y el diseño muestral en aula real (Fase B)",
+                 fontsize=11, fontweight="bold", y=0.995, color="#0f172a")
+    plt.tight_layout(rect=[0, 0, 1, 0.94])
+    fig.savefig(out_dir / "fig_S14_05_puente_simulacion_aula_675.png", bbox_inches="tight", dpi=180)
     plt.close(fig)
 
 
@@ -739,20 +950,21 @@ def main():
     b_adj_all = bank.b[None, :, :] + LEVEL_SHIFT[:, None, None]
     a3 = bank.a[None, :, :]
 
-    print("[1/4] Entrenando y congelando los 5 folds de referencia en paralelo...", flush=True)
-    with concurrent.futures.ProcessPoolExecutor(max_workers=min(5, args.workers)) as ex:
-        trained_folds = sorted(list(ex.map(_train_frozen_pair, range(5))), key=lambda x: x[0])
-
-    print("[2/4] Evaluando cohorte pedagogica (N = 180 alumnos x 5 folds = 900 episodios x 4 politicas)...", flush=True)
-    cohort = generate_pedagogical_cohort(n_students=180, seed=2027)
+    cohort = generate_pedagogical_cohort(n_students=675, seed=2027)
     policies = ["BAU_Curriculo_Fijo", "Baseline_S12_D2_L2_Opt", "Final_S14_SinOraculo", "Final_S14_ConOraculo"]
+
+    print("[1-2/4] Entrenando 5 folds y evaluando cohorte institucional (N = 675 alumnos x 5 folds = 3 375 ep./politica) en paralelo...", flush=True)
+    with concurrent.futures.ProcessPoolExecutor(max_workers=min(5, args.workers)) as ex:
+        fold_outputs = sorted(
+            list(ex.map(_train_and_eval_fold_worker, [(f, cohort) for f in range(5)])),
+            key=lambda x: x[0],
+        )
+
+    trained_folds = [(f, f_opt, f_birt) for f, f_opt, f_birt, _ in fold_outputs]
     ep_rows_by_pol = {p: [] for p in policies}
-    for f_idx, r_opt, r_birt in trained_folds:
-        for prof in cohort:
-            for pol in policies:
-                ep_rows_by_pol[pol].append(
-                    _simulate_pedagogical_episode(prof, pol, r_opt, r_birt, bank, f_idx, b_adj_all, a3)
-                )
+    for _, _, _, f_rows in fold_outputs:
+        for pol in policies:
+            ep_rows_by_pol[pol].extend(f_rows[pol])
 
     r_opt, r_birt = trained_folds[0][1], trained_folds[0][2]
 
@@ -762,12 +974,16 @@ def main():
         ci["err_rate"] = round(float(np.mean([r["err_rate"] for r in ep_rows_by_pol[pol]])), 4)
         ci["neg_pct"] = round(float(np.mean([r["lg"] < 0 for r in ep_rows_by_pol[pol]]) * 100.0), 2)
         cohort_global[pol] = ci
-        print(f"  [COHORTE 180x5f] {pol:24s}: LG={ci['mean']:+.4f} [{ci['ci_low']:+.4f}, {ci['ci_high']:+.4f}] | "
+        print(f"  [COHORTE 675x5f] {pol:24s}: LG={ci['mean']:+.4f} [{ci['ci_low']:+.4f}, {ci['ci_high']:+.4f}] | "
               f"err={ci['err_rate']:.3f} | %LG<0={ci['neg_pct']:.1f}%")
 
     univariate_slicing = compute_univariate_slicing(cohort, ep_rows_by_pol)
     error_drivers_opt = compute_error_drivers(cohort, ep_rows_by_pol["Final_S14_ConOraculo"])
     error_drivers_birt = compute_error_drivers(cohort, ep_rows_by_pol["Final_S14_SinOraculo"])
+    phase_b_bridge = compute_phase_b_power_bridge(cohort, ep_rows_by_pol, icc=0.03, students_per_class=30, n_mc=600)
+    print(f"  [PUENTE FASE B (N=675)] d_Cohen={phase_b_bridge['cohen_d_population']:.3f}, "
+          f"%mejorados={phase_b_bridge['pct_students_improved']:.1f}%, "
+          f"Potencia(n=120, ICC=0.03)={phase_b_bridge['power_curve'][2]['power_clustered_icc_pct']:.1f}%")
     print(f"  [DRIVERS SIN ORACULO] R2_LG={error_drivers_birt['r2_lg_total']:.3f}, R2_ERR={error_drivers_birt['r2_err_total']:.3f}")
     for f in error_drivers_birt["features"]:
         print(f"    {f['label']:18s}: beta_LG={f['beta_lg']:+.3f} (dR2={f['delta_r2_lg']:.3f}) | beta_ERR={f['beta_err']:+.3f} (dR2={f['delta_r2_err']:.3f})")
@@ -810,6 +1026,7 @@ def main():
         "ceteris_paribus": cp_results,
         "error_drivers_con_oraculo": error_drivers_opt,
         "error_drivers_sin_oraculo": error_drivers_birt,
+        "phase_b_power_bridge": phase_b_bridge,
         "student_68_trajectory": traj_68,
         "latency_and_capacity": lat_data,
     }

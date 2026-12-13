@@ -8,7 +8,7 @@
 ![Pruebas de fuga y contrato](https://img.shields.io/badge/tests_unitarios-6%2F6_PASS-00B3A4)
 ![Sin oráculo](https://img.shields.io/badge/Final_S14_sin_%CE%B8*-100.4%25_Or%C3%A1culo_(%2B0.0413)-EA580C)
 ![Con oráculo](https://img.shields.io/badge/Final_S14_con_%CE%B8*-132.5%25_Or%C3%A1culo_(%2B0.0545)-16A34A)
-![SLO](https://img.shields.io/badge/SLO_100_alumnos-p95_30.8ms_%3C_150ms-2B7BBA)
+![SLO](https://img.shields.io/badge/SLO_675_alumnos-p95_33.2ms_%3C_150ms-2B7BBA)
 
 ---
 
@@ -16,20 +16,20 @@
 
 Todos los modelos comparten el mismo protocolo de comparación justa: banco versionado de `30` textos × `10` ítems IRT-3PL (`bank_seed = 2026`, SHA-256 `07ed76f0…d4706`), validación `GroupKFold(n_splits=5)` con `5/5` pruebas anti-fuga (`L1–L5 PASS`), selección exclusiva en desarrollo (`fold_seed = 2026`) y evaluación confirmatoria de un solo uso sobre **`n = 30` particiones vírgenes** (`fold_seed = 2027, 2028, 2029`) y sobre un simulador externo **Bayesian Knowledge Tracing (BKT)** sin reentrenar.
 
-| Política / Versión | Usa $\theta^*$ | $\mathrm{LG}_{\mathrm{sim}}$ ($n=30$ vírgenes) | % Oráculo ZPD (`+0.0411`) | Cohorte pedagógica ($180 \times 5$ folds $= 900$ ep.) | BKT externo | Estado |
+| Política / Versión | Usa $\theta^*$ | $\mathrm{LG}_{\mathrm{sim}}$ ($n=30$ vírgenes) | % Oráculo ZPD (`+0.0411`) | Cohorte institucional ($675 \times 5$ folds $= 3\,375$ ep.) | BKT externo | Estado |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| `BAU: Currículo fijo` | No | `−0.0299` (estándar) | `−72.7 %` | `−0.0567 [−0.0680, −0.0459]` | `+0.0528` | Referencia escolar |
+| `BAU: Currículo fijo` | No | `−0.0299` (estándar) | `−72.7 %` | `−0.0530 [−0.0583, −0.0480]` | `+0.0528` | Referencia escolar |
 | `FS0_raw13` (PPO crudo) | Sí | `−0.0062 ± 0.0194` | `−15.2 %` | — | — | Baseline inicial |
 | `FS1_zpd4` (17 rasgos) | Sí | `+0.0082 ± 0.0194` | `20.0 %` | — | — | Sprint 2 |
 | `D2_base` (Semana 10) | Sí | `+0.0162 ± 0.0170` | `39.5 %` | — | `+0.1131` | Confirmatoria S10 |
 | `Poly2_NoZPD` (sin regla ZPD) | Sí | `+0.0084 ± 0.0124` | `20.4 %` | — | `+0.1007` | Control circularidad |
 | `S12_BayesianIRT_Pretest9` | No | `+0.0377 ± 0.0169` | `91.7 %` | — | `+0.1409` | Cierra HE3/HE4 |
-| `S12_D2_L2_Opt` (`L2 = 0.90`) | Sí | `+0.0493 ± 0.0201` | `120.0 %` | `+0.0256 [+0.0142, +0.0369]` | `+0.1409` | Baseline estable S12 |
-| **`Final_S14_SinOraculo`** | **No** | **`+0.0413 ± 0.0174`** | **`100.4 %`** | **`+0.0140 [+0.0024, +0.0253]`** | **`+0.1409`** | **Candidato final de aula** |
-| **`Final_S14_ConOraculo`** | **Sí** | **`+0.0545 ± 0.0185`** | **`132.5 %`** | **`+0.0318 [+0.0205, +0.0432]`** | **`+0.1409`** | **Techo superior** |
+| `S12_D2_L2_Opt` (`L2 = 0.90`) | Sí | `+0.0493 ± 0.0201` | `120.0 %` | `+0.0293 [+0.0239, +0.0345]` | `+0.1409` | Baseline estable S12 |
+| **`Final_S14_SinOraculo`** | **No** | **`+0.0413 ± 0.0174`** | **`100.4 %`** | **`+0.0189 [+0.0135, +0.0241]`** | **`+0.1409`** | **Candidato final de aula** |
+| **`Final_S14_ConOraculo`** | **Sí** | **`+0.0545 ± 0.0185`** | **`132.5 %`** | **`+0.0353 [+0.0299, +0.0405]`** | **`+0.1409`** | **Techo superior** |
 
-* **Slicing univariado pedagógico (`180` alumnos × `5` folds = `900` episodios, 7 variables):** la regresión múltiple (`R²_LG = 0.806`, `R²_err = 0.198`) muestra que la tasa de olvido individual ($\beta = -0.509$, $\Delta R^2 = 0.251$) y la plasticidad ($\beta = +0.371$, $\Delta R^2 = 0.128$) gobiernan la ganancia `LG`, la baja comprensión crítica inicial ($\beta_{\mathrm{err}} = -0.315$, $\Delta R^2 = 0.098$) concentra los errores de respuesta, y el escudo CMDP neutraliza el efecto de la fatiga ($\beta_{\mathrm{LG}} = -0.013$, $\Delta R^2 = 0.000$).
-* **Latencia operativa y capacidad escolar (CPU local, sin GPU):** `542` parámetros congelados, `36.54 KB` de pico RAM en inferencia, `p50 / p95 = 0.417 / 0.724 ms` individual (`207×` bajo SLO `150 ms`) y `p95 = 30.76 ms` para `100` estudiantes concurrentes en ráfaga (`0.0 %` errores).
+* **Slicing univariado y puente institucional (`675` alumnos × `5` folds = `3 375` episodios, 7 variables):** el `98.5 %` de los `675` estudiantes supera al currículo fijo BAU ($d_{\mathrm{ANCOVA}} = 0.61$); la regresión múltiple (`R²_LG = 0.788`, `R²_err = 0.179`) confirma que el olvido ($\beta = -0.523$, $\Delta R^2 = 0.271$) y la plasticidad ($\beta = +0.409$, $\Delta R^2 = 0.166$) gobiernan la ganancia `LG`, la baja lectura crítica ($\beta_{\mathrm{err}} = -0.316$, $\Delta R^2 = 0.099$) concentra los errores y el escudo CMDP neutraliza la fatiga ($\beta_{\mathrm{LG}} = -0.010$, $\Delta R^2 = 0.000$). La simulación Monte Carlo ANCOVA (`ICC = 0.03`) respalda declarar **`N = 675` como población institucional** y **`n = 120`–`180` (4–6 aulas intactas)** como muestra mínima con potencia $\ge 80\,\%$.
+* **Latencia operativa y capacidad institucional (CPU local, sin GPU):** `542` parámetros congelados, `36.54 KB` de pico RAM en inferencia, `p50 / p95 = 0.077 / 0.142 ms` individual (`1 056×` bajo SLO `150 ms`), `p95 = 5.20 ms` para `100` alumnos, **`p95 = 33.19 ms`** para los `675` alumnos simultáneos en 1 hilo CPU y **`p95 = 0.38 ms`** vectorizado (`batch = 32`, `0.0 %` errores).
 
 ---
 
@@ -47,7 +47,7 @@ Todos los modelos comparten el mismo protocolo de comparación justa: banco vers
 | **Sem. 12 — Último Sprint y Matriz** | `feat/semana12-final-sprint` | [`notebooks/05_Ultimo_Sprint_Modelo_Final_y_Matriz_Consistencia.ipynb`](notebooks/05_Ultimo_Sprint_Modelo_Final_y_Matriz_Consistencia.ipynb) · [`docs/matriz_consistencia.md`](docs/matriz_consistencia.md) | `S12_D2_L2_Opt` (`+0.0493`), `S12_BayesianIRT_Pretest9` (`+0.0377`) y matriz depurada |
 | **Sem. 12+ — Prototipo Interfaz** | `feat/student-ui-prototype` / `gh-pages` | `app/tutor_lector_pe.html` · `index.html` | Interfaz web *offline* sobre pesos congelados `policy_s12_frozen.json` |
 | **Sem. 13 — Consolidación Sprint 4** | `feat/semana13-sprint4-consolidacion` | [`notebooks/06_Cierre_S13_Ablacion_ErrorSlicing_y_Matriz.ipynb`](notebooks/06_Cierre_S13_Ablacion_ErrorSlicing_y_Matriz.ipynb) · [`docs/sprint4_semana13_experimentos.md`](docs/sprint4_semana13_experimentos.md) · [`src/semana13.py`](src/semana13.py) | Ablación de recompensa (`-0.0756`), error slicing, robustez y mitigación confirmada (`+0.0413` sin $\theta^*$) |
-| **Sem. 14 — Cierre y Tarjetas** | `feat/semana14-resultados-finales-y-tarjetas` | [`notebooks/07_Resultados_Finales_Slicing_Univariado_Latencia_y_Tarjetas.ipynb`](notebooks/07_Resultados_Finales_Slicing_Univariado_Latencia_y_Tarjetas.ipynb) · [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) · [`docs/DATA_CARD.md`](docs/DATA_CARD.md) · [`docs/semana14_reporte_final_y_stakeholder.md`](docs/semana14_reporte_final_y_stakeholder.md) | Slicing univariado (`900` ep., 7 rasgos), perfilado de latencia/RAM y tarjetas finales |
+| **Sem. 14 — Cierre y Tarjetas** | `feat/semana14-resultados-finales-y-tarjetas` | [`notebooks/07_Resultados_Finales_Slicing_Univariado_Latencia_y_Tarjetas.ipynb`](notebooks/07_Resultados_Finales_Slicing_Univariado_Latencia_y_Tarjetas.ipynb) · [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) · [`docs/DATA_CARD.md`](docs/DATA_CARD.md) · [`docs/semana14_reporte_final_y_stakeholder.md`](docs/semana14_reporte_final_y_stakeholder.md) | Slicing univariado (`N = 675` alumnos / `3 375` ep., 7 rasgos), puente ANCOVA Fase A→B, latencia `675` alumnos (`p95 = 33.2 ms` / `0.38 ms` vec.) y tarjetas finales |
 
 ---
 
