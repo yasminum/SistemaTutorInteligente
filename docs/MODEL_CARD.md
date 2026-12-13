@@ -24,7 +24,7 @@ El modelo `Final_S14_SinOraculo` (`S12_BayesianIRT_Pretest9` + regla post-proces
 | Vector de estado-acción | `D2_clean5_zpd2`: 5 variables de estado limpias ($\hat{\theta}_1, \hat{\theta}_2, \hat{\theta}_3, t/50, b_{t-1}$) y 2 variables relacionales por acción (`abs_gap` y `zpd_hit`, $\mathrm{VIF}_{\max} = 2.125$). Total: `542` parámetros. |
 | Pesos congelados aprendidos | $w_a[\texttt{abs\_gap}] = -1.5728$ (penaliza el desajuste) y $w_a[\texttt{zpd\_hit}] = +1.0297$ (premia la zona de desarrollo próximo). |
 | Estimador cognitivo sin oráculo | `PretestBayesianIRTTracker`: filtro secuencial Bayesiano IRT-3PL por información de Fisher inicializado con un pretest diagnóstico causal de 9 ítems (3 por competencia en $b \in \{0.20, 0.50, 0.80\}$), operando únicamente sobre respuestas binarias $Y_t \in \{0, 1\}$. |
-| Mitigación post-proceso (S13) | Suma a los logits la ganancia esperada de Hake $(1-\hat{\theta}_k) P_{\mathrm{3PL}} \mathbf{1}_{\mathrm{ZPD}}$, restringe el nivel 0 cuando $\bar{\hat{\theta}} > 0.55$ sin escudo activo y penaliza saltos bruscos de nivel ($|\Delta\mathrm{nivel}| > 1$). |
+| Mitigación post-proceso (S13) | Suma a los logits la ganancia esperada de Hake $(1-\hat{\theta}_k) P_{\mathrm{3PL}} \mathbf{1}_{\mathrm{ZPD}}$, restringe el nivel 0 cuando $\bar{\hat{\theta}} > 0.55$ sin escudo activo y penaliza saltos bruscos de nivel ($\lvert\Delta\mathrm{nivel}\rvert > 1$). |
 | Seguridad pedagógica (CMDP) | Escudo determinista ante frustración: si la racha de errores consecutivos llega a 4, fuerza el nivel 0 (apoyo guiado). |
 
 ---
