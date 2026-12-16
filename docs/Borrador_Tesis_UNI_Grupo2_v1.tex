@@ -1,0 +1,712 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\AtBeginDocument{\chardef\%=`\%}
+\usepackage{lmodern}
+\usepackage[top=2.5cm,bottom=2.5cm,left=3.0cm,right=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[plainpages=false,pdfpagelabels]{hyperref}
+
+\definecolor{uninavy}{HTML}{1E3A5F}
+\definecolor{unimuted}{HTML}{475569}
+\definecolor{unilight}{HTML}{F8FAFC}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=uninavy,
+  urlcolor=uninavy,
+  citecolor=uninavy,
+  pdftitle={Sistema de Tutoría Inteligente Adaptativa para Comprensión Lectora - Grupo 2 UNI},
+  pdfauthor={Amit Roy Flores Rivera; Yasmin Urrego Montoya}
+}
+
+\captionsetup{font=small,labelfont={bf,color=uninavy},justification=raggedright,singlelinecheck=false}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}}
+\renewcommand{\thesubsection}{\arabic{chapter}.\arabic{section}.\arabic{subsection}}
+\onehalfspacing
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{unimuted}FIIS--UNI $\cdot$ Grupo 2}
+\fancyhead[R]{\footnotesize\color{unimuted}\nouppercase{\leftmark}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\LGsim}{\mathrm{LG}_{\mathrm{sim}}}
+\newenvironment{apabib}{%
+  \par\noindent\setlength{\parindent}{0pt}%
+  \everypar{\hangindent=1.0cm\hangafter=1}%
+}{\par}
+
+\begin{document}
+\pagenumbering{Alph}
+
+% ============================================================================
+% CARATULA OFICIAL UNI - UPG - FIIS
+% ============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{0.2cm}
+{\Large\bfseries\color{uninavy} UNIVERSIDAD NACIONAL DE INGENIERÍA\par}
+\vspace{0.25cm}
+{\large\bfseries UNIDAD DE POSGRADO DE LA FACULTAD DE INGENIERÍA INDUSTRIAL Y DE SISTEMAS\par}
+\vspace{0.6cm}
+\includegraphics[height=3.4cm]{escudo_uni.png}
+\vspace{0.5cm}
+
+\textcolor{uninavy}{\rule{0.82\linewidth}{1.4pt}}
+\vspace{0.45cm}
+
+{\large\bfseries TESIS\par}
+\vspace{0.3cm}
+{\Large\bfseries\color{uninavy} ``SISTEMA DE TUTORÍA INTELIGENTE ADAPTATIVA PARA COMPRENSIÓN LECTORA MEDIANTE DEEP REINFORCEMENT LEARNING INTEGRADO CON MSKT Y NEURALCD: UN ENFOQUE BASADO EN LITERATURA PERUANA''\par}
+
+\vspace{0.55cm}
+{\normalsize PARA OBTENER EL GRADO ACADÉMICO DE\par}
+{\normalsize\bfseries MAESTRO EN CIENCIAS CON MENCIÓN EN:\par}
+{\large\bfseries\color{uninavy} INTELIGENCIA ARTIFICIAL\par}
+
+\vspace{0.75cm}
+{\normalsize\bfseries ELABORADA POR:\par}
+\vspace{0.15cm}
+{\large AMIT ROY FLORES RIVERA\par}
+{\large YASMIN URREGO MONTOYA\par}
+
+\vspace{0.55cm}
+{\normalsize\bfseries ASESORA:\par}
+\vspace{0.15cm}
+{\large MG.\ ING.\ MARÍA FERNANDA TEJADA BEGAZO\par}
+
+\vfill
+{\normalsize\bfseries LIMA, PERÚ\par}
+{\normalsize\bfseries 2026\par}
+\end{center}
+\end{titlepage}
+
+% ============================================================================
+% PRELIMINARES
+% ============================================================================
+\pagenumbering{roman}
+
+\chapter*{Datos generales}
+\addcontentsline{toc}{chapter}{Datos generales}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{4.3cm}X@{}}
+\toprule
+Campo & Información oficial \\
+\midrule
+Programa de posgrado & Maestría en Ciencias con Mención en Inteligencia Artificial \\
+Mención & Inteligencia Artificial \\
+Tesistas & Flores Rivera, Amit Roy; Urrego Montoya, Yasmin (Grupo 2) \\
+Asesora & Mg.\ Ing.\ María Fernanda Tejada Begazo \\
+Docente del curso & Dr.\ Glen Dario Rodríguez Rafael (Proyecto de Investigación II --- MIA-403) \\
+Línea de investigación & Inteligencia Artificial Aplicada a la Educación y Aprendizaje por Refuerzo \\
+Repositorio reproducible & \url{https://github.com/yasminum/SistemaTutorInteligente} (versión \texttt{v1.4-final}, commit \texttt{65be674}) \\
+Prototipo en vivo & \url{https://tutor-lector-pe.vercel.app} (interfaz adaptativa sobre pesos congelados) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter*{Dedicatoria}
+\addcontentsline{toc}{chapter}{Dedicatoria}
+A nuestras familias, por su respaldo constante durante el desarrollo de la maestría, y a los docentes y estudiantes de secundaria del Perú cuyo compromiso cotidiano con la lectura inspira esta investigación.
+
+\chapter*{Agradecimientos}
+\addcontentsline{toc}{chapter}{Agradecimientos}
+Expresamos nuestro agradecimiento a la Unidad de Posgrado de la Facultad de Ingeniería Industrial y de Sistemas de la Universidad Nacional de Ingeniería por el acompañamiento académico brindado. Agradecemos de manera especial a nuestra asesora, la Mg.\ Ing.\ María Fernanda Tejada Begazo, por su orientación metodológica y psicométrica, así como al Dr.\ Glen Dario Rodríguez Rafael, docente del curso Proyecto de Investigación II, por sus observaciones críticas sobre la reproducibilidad, la evaluación sin oráculo, la matriz de consistencia y el análisis por perfiles estudiantiles.
+
+\chapter*{Copia de documentos}
+\addcontentsline{toc}{chapter}{Copia de documentos}
+Espacio institucional reservado para incorporar: (a) la constancia formal de aprobación del Plan de Tesis emitida por la Asesora y la Unidad de Posgrado de la FIIS--UNI, (b) el dictamen del comité de ética y la carta de autorización de la institución educativa para la Fase B, y (c) las actas oficiales emitidas tras la sustentación del grado.
+
+\tableofcontents
+\listoftables
+\listoffigures
+
+\chapter*{Resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+En la evaluación PISA 2022, únicamente el 50 \% de los escolares peruanos de quince años alcanzó el Nivel 2 de comprensión lectora, frente al 74 \% del promedio de la OCDE, lo que evidenció una brecha persistente en las competencias literal, inferencial y crítica. Esta investigación diseñó, implementó y evaluó un sistema de tutoría inteligente adaptativa (STIA) para la comprensión lectora basado en literatura peruana, estructurado metodológicamente bajo el enfoque de \emph{Design Science Research} en dos fases encadenadas: una validación experimental en laboratorio (Fase A, ejecutada y congelada en la versión \texttt{v1.4-final}) y un protocolo cuasiexperimental en aula escolar para tercer grado de secundaria (Fase B, planificada).
+
+En la Fase A se construyó un simulador psicométrico IRT-3PL con zona de desarrollo próximo (ZPD), fatiga y olvido multiplicativo sobre un banco determinista de 30 textos y 300 ítems, acompañado de cinco pruebas automáticas de no-fuga de datos (L1--L5) y validación cruzada agrupada por estudiante. Al depurar ocho variables sin señal informativa, incorporar el acoplamiento habilidad--dificultad (\texttt{D2}), regularizar la matriz de acciones con penalización $L_2$, sustituir el oráculo de habilidad verdadera mediante un filtro Bayesiano secuencial IRT-3PL inicializado con nueve ítems diagnósticos y aplicar una regla post-proceso con escudo de seguridad ante frustración, la política congelada sin oráculo alcanzó una ganancia de aprendizaje de $+0.0413 \pm 0.0174$ sobre 30 particiones vírgenes ($100.4\,$\% del oráculo ZPD miope, $+0.0411$; $p = 0.00010$), mientras que la versión con oráculo llegó a $+0.0545 \pm 0.0185$ ($132.5\,$\%). Al transferirse sin reentrenamiento a un simulador externo \emph{Bayesian Knowledge Tracing} (BKT), la política obtuvo $+0.1409$ frente a $+0.0528$ del currículo fijo ($2.67\times$). Sobre una cohorte virtual escalada a la población institucional proyectada de $N = 675$ estudiantes evaluados en los cinco folds ($3\,375$ episodios por política), el $98.5\,$\% superó al currículo fijo ($d_{\mathrm{ANCOVA}} = 0.61$), con una latencia en CPU de $p_{95} = 0.142\,$ms por estudiante, $33.19\,$ms para 675 estudiantes simultáneos ($0.38\,$ms vectorizado) y $36.54\,$KB de RAM pico. Se desplegó el prototipo web en vivo y se derivó mediante simulación Monte Carlo ANCOVA la muestra mínima para la Fase B ($n = 120$ a $180$ escolares en cuatro a seis aulas intactas).
+
+\medskip\noindent\textbf{Palabras clave:} tutoría inteligente adaptativa; aprendizaje por refuerzo; teoría de respuesta al ítem; comprensión lectora; zona de desarrollo próximo; literatura peruana; validación sin oráculo.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+In PISA 2022, only 50\% of fifteen-year-old Peruvian students reached Level 2 in reading comprehension, compared to 74\% across OECD countries, revealing a persistent gap in literal, inferential, and critical reading competencies. This thesis designed, implemented, and evaluated an adaptive intelligent tutoring system (STIA) for reading comprehension grounded in Peruvian literature, structured under the Design Science Research paradigm in two chained phases: a controlled laboratory validation (Phase A, completed and frozen as release \texttt{v1.4-final}) and a school quasi-experimental protocol for ninth-grade students (Phase B, planned).
+
+In Phase A, an IRT-3PL psychometric simulator incorporating the zone of proximal development (ZPD), cognitive fatigue, and forgetting was built over a deterministic bank of 30 texts and 300 items, safeguarded by five automated anti-leakage checks (L1--L5) and student-grouped cross-validation. By pruning eight uninformative features, introducing ability--difficulty coupling (\texttt{D2}), applying $L_2$ regularization to the action matrix, replacing true ability observation with a Fisher-information sequential Bayesian IRT-3PL filter initialized via a causal 9-item pretest, and integrating a subpopulation-aware post-processing rule with a frustration safety shield, the frozen oracle-free policy achieved a simulated learning gain of $+0.0413 \pm 0.0174$ across 30 virgin partitions ($100.4\%$ of the myopic ZPD oracle, $+0.0411$; $p = 0.00010$), while the oracle upper bound reached $+0.0545 \pm 0.0185$ ($132.5\%$). Under zero-shot transfer to an external Bayesian Knowledge Tracing environment, the policy achieved $+0.1409$ versus $+0.0528$ for a fixed curriculum ($2.67\times$). Evaluated on an institutional virtual cohort matching the target school population of $N = 675$ students across all five folds ($3,375$ episodes per policy), $98.5\%$ outperformed the fixed curriculum (ANCOVA-adjusted Cohen's $d = 0.61$), running on local CPU at $p_{95} = 0.142\,$ms per student, $33.19\,$ms for a 675-student burst ($0.38\,$ms vectorized), and $36.54\,$KB peak RAM. An interactive web prototype was deployed and a Monte Carlo ANCOVA power analysis established the required Phase B sample ($n = 120$--$180$ students across four to six intact classrooms).
+
+\medskip\noindent\textbf{Keywords:} intelligent tutoring system; reinforcement learning; item response theory; reading comprehension; zone of proximal development; Peruvian literature; oracle-free validation.
+
+\chapter*{Introducción}
+\addcontentsline{toc}{chapter}{Introducción}
+La comprensión lectora constituye una competencia transversal que condiciona el rendimiento escolar en todas las áreas del Currículo Nacional de la Educación Básica (MINEDU, 2016). Sin embargo, los resultados de PISA 2022 confirmaron que la mitad de los adolescentes peruanos no alcanza el nivel mínimo esperado de lectura, con rezagos agudos en las dimensiones inferencial y crítica (OECD, 2023). En el aula cotidiana, esta dificultad se agrava porque los planes lectores emplean secuencias homogéneas que asignan el mismo texto y el mismo nivel de exigencia a estudiantes con trayectorias cognitivas muy diversas.
+
+Frente a esa problemática, la presente investigación propone un sistema de tutoría inteligente adaptativa (STIA) orientado a la narrativa peruana de tercer grado de secundaria. Su contribución científica consiste en articular un ciclo reproducible de diagnóstico cognitivo secuencial y decisión pedagógica adaptativa, verificado primero en un laboratorio controlado sin riesgo para menores (Fase A) antes de trasladar la política congelada al aula real (Fase B). Todo resultado de la Fase A es regenerable desde el repositorio versionado y separa explícitamente los hallazgos confirmados en simulación de los componentes planificados para el trabajo de campo.
+
+La tesis se organiza en cuatro capítulos y dos anexos: el Capítulo I fija el protocolo de la investigación; el Capítulo II desarrolla el marco teórico y compara los antecedentes recientes; el Capítulo III presenta los resultados por objetivo, la discusión crítica ---incluidos los hallazgos adversos, el perfilado operativo y el puente hacia el aula--- y la contrastación de hipótesis; y el Capítulo IV formula las conclusiones y recomendaciones, seguidas de las referencias APA 7 y los anexos de trazabilidad.
+
+% ============================================================================
+% CAPITULO I. PROTOCOLO DE LA INVESTIGACION
+% ============================================================================
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{PROTOCOLO DE LA INVESTIGACIÓN}
+
+\section{Identificación y descripción del problema de estudio}
+El fenómeno de estudio es la brecha de adecuación pedagógica en el desarrollo de la comprensión lectora de estudiantes de tercer grado de secundaria en el Perú (14 a 15 años, Ciclo VII). En PISA 2022, solo el 50 \% de los escolares peruanos alcanzó al menos el Nivel 2 de competencia lectora, frente al 74 \% del promedio de la OCDE (OECD, 2023), concentrándose las mayores carencias en las capacidades inferencial y crítica definidas en el Currículo Nacional (MINEDU, 2016). En la práctica habitual, la secuenciación fija expone a los estudiantes con rezago a textos excesivamente complejos ---generando fatiga y abandono--- y mantiene a los lectores avanzados en tareas poco desafiantes que estancan su progreso.
+
+Desde la ingeniería de sistemas educativos, la causa técnica es doble: por un lado, los esquemas rígidos no estiman el dominio latente por competencia; por otro, las políticas que optimizan el acierto inmediato tienden a recomendar lecturas demasiado sencillas, pues maximizar la corrección a corto plazo difiere de maximizar el aprendizaje acumulado (Doroudi et al., 2019). Además, la literatura de tutores inteligentes con aprendizaje por refuerzo presenta carencias persistentes de rigor experimental y dependencia de información privilegiada ausente en un aula real (Zerkouk et al., 2025). Para resolver esta brecha sin exponer a menores a políticas no verificadas, el estudio se delimitó durante 2026 en dos fases encadenadas: la Fase A de validación computacional \emph{in silico} (IRT-3PL y BKT) y la Fase B de validación ecológica cuasiexperimental sobre una población institucional accesible de $N = 675$ escolares.
+
+\subsection{Formulación del problema general}
+\textbf{PG:} ¿En qué medida el sistema de tutoría inteligente adaptativa (STIA) basado en aprendizaje por refuerzo con estimación cognitiva secuencial sobre la literatura peruana mejora la ganancia de aprendizaje en la comprensión lectora ---primero en simulación IRT-3PL y BKT y posteriormente en los estudiantes de tercer grado de secundaria--- frente a las políticas de secuenciación fija, aleatoria y de estado crudo?
+
+\subsection{Formulación de los problemas específicos}
+\begin{itemize}
+  \item \textbf{PE1:} ¿En qué medida la representación relacional depurada entre habilidad y dificultad (\texttt{D2}: cinco variables de estado limpias y dos variables ZPD) mejora la ganancia de aprendizaje y la parsimonia frente al estado crudo desacoplado (\texttt{FS0}), al vector sin depurar (\texttt{FS1}) y a una expansión polinómica sin el umbral ZPD (\texttt{Poly2})?
+  \item \textbf{PE2:} ¿En qué medida la regularización estructural $L_2$ sobre la matriz de acciones $W$, la formulación del flujo en la recompensa y la mitigación post-proceso orientada a subpoblaciones mejoran la ganancia global y reducen el sesgo en los alumnos de habilidad inicial alta y perfil asimétrico?
+  \item \textbf{PE3:} ¿En qué medida un estimador cognitivo secuencial basado únicamente en las respuestas binarias observables $Y_t \in \{0,1\}$ logra sustituir al oráculo $\theta^*$ preservando al menos el 80 \% de la ganancia del oráculo ZPD bajo condiciones nominales y perturbadas?
+  \item \textbf{PE4:} Una vez entrenada y validada la política ganadora, ¿en qué medida la auditoría \emph{post-hoc} confirma que las decisiones del modelo se sustentan en el acoplamiento habilidad--dificultad sin colinealidad severa ni señales de ruido?
+  \item \textbf{PE5:} ¿En qué medida la política adaptativa congelada mejora la comprensión lectora de los estudiantes reales de tercer grado de secundaria frente a la secuenciación fija del plan lector en un diseño cuasiexperimental?
+\end{itemize}
+
+\section{Objetivos}
+
+\subsection{Formulación del objetivo general}
+\textbf{OG:} Determinar la mejora en la ganancia de aprendizaje en comprensión lectora que logra la política adaptativa del sistema de tutoría inteligente (STIA) con regularización estructural, mitigación por subpoblaciones y estimación cognitiva latente sobre literatura peruana frente a las políticas de referencia, bajo un mismo protocolo experimental reproducible en la simulación (Fase A) y en el cuasiexperimento escolar (Fase B).
+
+\subsection{Formulación de los objetivos específicos}
+\begin{itemize}
+  \item \textbf{OE1:} Evaluar el efecto causal de incorporar señales relacionales habilidad--dificultad y podar las variables sin varianza informativa ni colinealidad sobre $\LGsim$, la transferencia externa a BKT y el número de parámetros de la política.
+  \item \textbf{OE2:} Optimizar la política adaptativa mediante regularización estructural $L_2$ en $W$, ablación de los términos de la recompensa y una regla post-proceso coste-sensible para subpoblaciones problemáticas, verificando su impacto global, por perfil estudiantil y en latencia operativa.
+  \item \textbf{OE3:} Sustituir la observación de la habilidad verdadera $\theta^*$ por un estimador cognitivo causal (filtro Bayesiano secuencial IRT-3PL por información de Fisher inicializado con nueve ítems diagnósticos, extensible a MSKT y NeuralCD) y cuantificar la retención de ganancia y la robustez frente a perturbaciones.
+  \item \textbf{OE4:} Auditar \emph{post-hoc} la política validada mediante importancia por permutación ($\Delta\mathrm{AUC}$), valores SHAP, factor de inflación de varianza (VIF) y signos de los pesos aprendidos para comprobar la coherencia pedagógica de sus decisiones.
+  \item \textbf{OE5:} Diseñar y validar ecológicamente la política congelada mediante un protocolo cuasiexperimental pretest--intervención--postest con grupo control y análisis ANCOVA en estudiantes de tercer grado de secundaria (población institucional $N = 675$; muestra mínima $n = 120$--$180$ en cuatro a seis aulas intactas), acompañado de un prototipo web operativo.
+\end{itemize}
+
+\section{Hipótesis y variables}
+
+\subsection{Formulación de la hipótesis general}
+\textbf{HG:} La política adaptativa del STIA alcanza una mayor ganancia de aprendizaje en la comprensión lectora que las políticas de referencia (aleatoria, currículo fijo y PPO sobre el estado crudo \texttt{FS0}) tanto en la simulación como en el cuasiexperimento escolar. \emph{Regla conjunta:} respaldada en la Fase A si $\Delta\LGsim > 0$ con IC 95 \% excluyendo el cero, $p_{\mathrm{Holm}} < 0.05$, alcance $\ge 40\,$\% del oráculo ZPD en 30 particiones vírgenes y $\Delta\mathrm{LG}_{\mathrm{BKT}} > 0$ frente al currículo fijo; y en la Fase B si $\bar{g}_{\mathrm{exp}} > \bar{g}_{\mathrm{ctrl}}$ en el ANCOVA ($p < 0.05$). El umbral temprano $\LGsim \ge 0.50$ fue enmendado formalmente al verificarse que el techo físico del simulador en $T = 50$ pasos es $\mathrm{LG}_{\mathrm{sim},\max} = 0.3255$.
+
+\subsection{Formulación de las hipótesis específicas}
+\begin{itemize}
+  \item \textbf{HE1:} La representación relacional depurada (\texttt{D2}) incrementa la ganancia frente a \texttt{FS0} y \texttt{FS1} en las 30 particiones vírgenes y supera en eficiencia muestral a \texttt{Poly2}. \emph{Regla:} $\Delta\LGsim(\mathrm{D2}-\mathrm{FS0}) > 0$ y $\Delta\LGsim(\mathrm{D2}-\mathrm{FS1}) > 0$ con IC 95 \% sin cero y $p_{\mathrm{Holm}} < 0.05$, y $\LGsim(\mathrm{D2}) > \LGsim(\mathrm{Poly2})$.
+  \item \textbf{HE2:} La política regularizada ($L_2$ en $W$) con el término de flujo en la recompensa y la mitigación post-proceso supera a la política base a nivel global y en el tercil alto, con latencia $< 1\,$ms por alumno. \emph{Regla:} $\Delta\LGsim > 0$ ($p_{\mathrm{perm}} < 0.05$) en $n = 30$ globalmente y en el tercil alto, y degradación significativa al retirar $\hat{F}$.
+  \item \textbf{HE3:} La política acoplada al estimador cognitivo causal sin oráculo y a la mitigación post-proceso conserva al menos el 80 \% de la ganancia del oráculo ZPD ($+0.0411$) y supera a \texttt{D2\_base}. \emph{Regla:} $\LGsim(\text{sin }\theta^*) \ge 0.80 \cdot \mathrm{LG}_{\mathrm{or\acute{a}culo}}$ en $n = 30$ y $\Delta\LGsim > 0$ frente a \texttt{D2\_base} ($p_{\mathrm{perm}} < 0.05$).
+  \item \textbf{HE4 (post-hoc):} En la auditoría posterior del modelo validado, \texttt{zpd\_hit} y \texttt{abs\_gap} concentran el mayor aporte predictivo sin colinealidad severa y $w_a$ aprende signos coherentes con la ZPD. \emph{Regla:} puestos \#1 y \#2 en $\Delta\mathrm{AUC}$ (5 folds), $\mathrm{VIF}_{\max} < 2.5$, $w_a[\texttt{abs\_gap}] < 0$ y $w_a[\texttt{zpd\_hit}] > 0$.
+  \item \textbf{HE5:} En la Fase B, el grupo experimental obtiene una ganancia normalizada de Hake superior a la del grupo control con tamaño del efecto al menos mediano. \emph{Regla:} $\bar{g}_{\mathrm{exp}} > \bar{g}_{\mathrm{ctrl}}$ en ANCOVA ($p < 0.05$) y $d \ge 0.50$.
+\end{itemize}
+
+\subsection{Variables}
+Las variables independientes, dependientes y de control se resumen y operacionalizan en la Tabla~\ref{tab:variables}.
+
+\begin{table}[H]
+\centering
+\caption{Operacionalización de las variables de investigación (Fase A y Fase B).}
+\label{tab:variables}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Tipo} & \textbf{Variable} & \textbf{Definición operacional} & \textbf{Dimensiones e indicadores} & \textbf{Escala e instrumento} \\
+\midrule
+VI1 & Política adaptativa (STIA) & Agente PPO-clip lineal regularizado ($L_2$ en $W_{90\times 6}$) con mitigación S13 y escudo CMDP vs.\ referencias. & Factor $L_2$, representación $\Phi(s,a)$, recompensa, escudo, latencia (ms). & Nominal / Razón. \nolinkurl{src/semana12.py}, \nolinkurl{semana13.py}. \\
+VI2 & Estimador cognitivo ($\hat{\theta}_t$) & Filtro Bayesiano secuencial IRT-3PL por información de Fisher con pretest causal de 9 ítems sin leer $\theta^*$. & Modo (\nolinkurl{oracle}, \nolinkurl{elo}, \nolinkurl{birt_pretest9}); varianza posterior $\sigma^2_k(t)$. & Nominal / Razón $[0,1]$. \nolinkurl{src/semana11.py}, \nolinkurl{semana12.py}. \\
+VD1 & Ganancia simulada ($\LGsim$) & $(\bar{\theta}_{\mathrm{post}}-\bar{\theta}_{\mathrm{pre}})/(1-\bar{\theta}_{\mathrm{pre}})$ tras $T=50$ pasos con pesos congelados en \texttt{GroupKFold}. & Literal, inferencial, crítica; $\Delta\mathrm{LG}$ e IC 95 \%, $p_{\mathrm{Holm}}$, $d_z$, \% oráculo, BKT. & Razón $[-1,1]$. \nolinkurl{src/simulator.py}, \nolinkurl{runs_semana12-14.json}. \\
+VD2 & Ganancia escolar ($g$) & $g_i = (\mathrm{post}_i-\mathrm{pre}_i)/(100-\mathrm{pre}_i)$ ajustada por pretest y aula en ANCOVA. & Competencias $C_1$--$C_3$; diferencia ANCOVA, $d$ de Cohen, $\text{KR-20} \ge 0.70$. & Razón $[0,1]$. Corpus Lector PE y bitácora web. \\
+VC1 & Propiedades del banco & Parámetros IRT-3PL deterministas (\texttt{bank\_seed=2026}, SHA-256) y matriz Q por jueces. & $a_j \in [0.8,2.0]$, $b_{\mathrm{adj}}$, $c=0.25$; $\kappa \ge 0.75$; $\mathrm{VIF} \le 2.125$. & Razón / Ordinal. \nolinkurl{data/item_bank.csv}. \\
+VC2 & Perfil basal y fatiga & Heterogeneidad en 7 rasgos pedagógicos ($\theta_{0,1..3}$, asimetría, $u$, $\delta$, $\alpha_f$) controlada por \texttt{GroupKFold}/ANCOVA. & Terciles por variable, racha máxima, fatiga final, asistencia ($\ge 75\,$\%). & Razón / Ordinal. \nolinkurl{src/semana14.py}, \texttt{L1--L5}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Metodología}
+
+\noindent\textbf{Diseño.} La investigación adopta un enfoque cuantitativo, de tipo aplicada y nivel explicativo, articulado bajo \emph{Design Science Research} (Wieringa, 2014). Este marco separa el problema de diseño (construir un tutor adaptativo seguro, interpretable y de baja latencia) de las preguntas de conocimiento (cuantificar su ganancia, transferencia fuera de familia y límites por perfil) en dos fases: validación de laboratorio (Fase A, diseño experimental pareado \emph{in silico}) y validación en contexto escolar (Fase B, diseño cuasiexperimental pretest--intervención--postest con aulas intactas; Shadish et al., 2002). Con plena transparencia metodológica, la Fase A consolidó una arquitectura base parsimoniosa (\texttt{LinearPPO} con regularización $L_2$ más filtro Bayesiano IRT-3PL, 542 parámetros) que alcanza el $100.4\,$\% del oráculo ZPD en CPU sin GPU, dejando establecida la cota verificable previa a la extensión neuronal hacia MSKT, NeuralCD y Dyna-PPO con registros escolares reales.
+
+\medskip\noindent\textbf{Datos e instrumentos.} En la Fase A se utilizó el banco determinista \texttt{data/item\_bank.csv} (30 textos $\times$ 10 ítems $= 300$ ítems IRT-3PL, \texttt{bank\_seed=2026}, SHA-256 \texttt{07ed76f0...d4706}) y tres cohortes separadas por rol: (a) 100 estudiantes en \texttt{GroupKFold} de 5 folds (\texttt{fold\_seed=2026}) para desarrollo y ablaciones; (b) 30 particiones vírgenes de un solo uso (\texttt{fold\_seed=2027--2029}) para evaluación confirmatoria; y (c) una cohorte institucional ampliada de $N = 675$ estudiantes virtuales evaluados en los 5 folds ($3\,375$ episodios por política; $675\,000$ interacciones totales) con variabilidad en siete rasgos pedagógicos. Para la Fase B se delimitó una población institucional accesible de $N = 675$ escolares de tercer grado de secundaria, derivando por Monte Carlo ANCOVA ($\mathrm{ICC}=0.03$) una muestra mínima de $n = 120$ (cuatro aulas intactas, potencia clásica $83.8\,$\%) y un objetivo óptimo de $n = 180$ (seis aulas, potencia $83.5\,$\% con efecto aula). En cumplimiento de la Ley N.\textsuperscript{o} 29733 y la Declaración de Helsinki (Asociación Médica Mundial, 2013), el prototipo web (\url{https://tutor-lector-pe.vercel.app}) opera sin datos personales mediante códigos aleatorios desconectados y tabla cifrada AES-256 bajo custodia institucional.
+
+\medskip\noindent\textbf{Procedimiento y evaluación.} Se aplicó estrictamente la regla de dividir primero y transformar después. Sobre \texttt{FS0} (13 columnas) se contrastaron \texttt{FS2}, \texttt{FS1}, \texttt{Poly2\_NoZPD} y \texttt{D2} (7 columnas limpias, $\mathrm{VIF}_{\max}=2.125$). Posteriormente se ejecutaron la regularización $L_2$ en $W$, la ablación de recompensa, la mitigación post-proceso S13 con escudo CMDP, la transferencia congelada al simulador externo BKT (Corbett \& Anderson, 1994), el \emph{slicing} univariado por terciles y \emph{ceteris paribus} en 5 folds, y el perfilado operativo en CPU ($p_{50}/p_{95}/p_{99}$, micro-batching, memoria RAM pico y carga hasta 675 alumnos frente al $\mathrm{SLO}<150\,$ms). Los contrastes emplearon permutación de signos con corrección de Holm (1979), bootstrap percentil 95 \% y $d_z$ (Cohen, 1988), complementados por un guion de prueba guiada de 20 minutos con tres docentes de Comunicación.
+
+\medskip\noindent\textbf{Validez y reproducibilidad.} Todo resultado es regenerable desde el commit \texttt{65be674} (rama \texttt{feat/semana14-resultados-finales-y-tarjetas}) mediante \texttt{python -m unittest discover -s tests -v} y \texttt{python -m src.semana14}. Las siete pruebas automatizadas vigentes (\texttt{7/7 PASS} en $0.16\,$s) verifican \texttt{L1--L5} anti-fuga, integridad SHA-256, esquema y signos de \texttt{policy\_s12\_frozen.json}, estabilidad del filtro Bayesiano, presencia de \texttt{app/tutor\_lector\_pe.html} y cumplimiento del SLO. El Anexo 2.A documenta la errata formalizada sobre cifras retiradas de un avance temprano.
+
+% ============================================================================
+% CAPITULO II. MARCO TEORICO
+% ============================================================================
+\chapter{MARCO TEÓRICO}
+
+\section{Antecedentes de la investigación}
+Durante los últimos cinco años, la literatura en sistemas de tutoría inteligente se ha concentrado en el seguimiento profundo del conocimiento, el diagnóstico cognitivo interpretable y la secuenciación mediante aprendizaje por refuerzo. La revisión sistemática de Zerkouk et al.\ (2025) sobre estudios publicados entre 2010 y 2025 reporta avances sostenidos en personalización, pero denuncia debilidades persistentes de rigor experimental y reproducibilidad. En modelado del estudiante, SAINT+ (Shin et al., 2021) y MSKT (Zhou et al., 2025) incorporan atención y dinámicas temporales para capturar el olvido, mientras NeuralCD (Wang et al., 2020) proyecta las respuestas a perfiles interpretables sobre una matriz Q. Sin embargo, dichos modelos predicen aciertos pero no deciden qué texto asignar. Por su parte, Doroudi et al.\ (2019) evidenciaron la sensibilidad de las políticas de refuerzo al simulador, y BKT (Corbett \& Anderson, 1994) aporta una familia teórica alterna para verificar generalización fuera de familia. El Cuadro~\ref{tab:antecedentes} sintetiza esta comparación crítica.
+
+\begin{table}[H]
+\centering
+\caption{Cuadro 1. Comparación crítica de los antecedentes principales (2021--2025 y referencias fundacionales).}
+\label{tab:antecedentes}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Estudio} & \textbf{Enfoque y datos} & \textbf{Resultado o evidencia} & \textbf{Límite y pertinencia} \\
+\midrule
+Zerkouk et al.\ (2025) & Revisión sistemática de tutores inteligentes con IA (2010--2025). & Avances en personalización con carencias recurrentes de rigor y trazabilidad. & Sustenta las pruebas automáticas \texttt{L1--L5} y particiones vírgenes. \\
+Zhou et al.\ (2025) (MSKT) & Seguimiento de conocimiento multiescala con atención dispersa. & Mejora predicción en secuencias largas y datos dispersos. & Predice aciertos sin control secuencial; orienta la arquitectura objetivo. \\
+OECD (2023) (PISA 2022) & Evaluación internacional en lectura (15 años, Perú vs.\ OCDE). & Solo 50 \% en Perú logra Nivel 2 frente a 74 \% en la OCDE. & Justifica la intervención en 3.\textsuperscript{er} grado con narrativa peruana. \\
+Shin et al.\ (2021) (SAINT+) & Transformer con variables temporales sobre EdNet. & Captura intervalos temporales y decaimiento por olvido. & Sin secuenciación lectora en español; respalda modelar el olvido $\delta$. \\
+Wang et al.\ (2020) (NeuralCD) & Diagnóstico cognitivo neuronal monótono sobre matriz Q (fundacional). & Estima perfiles interpretables por competencia cognitiva. & Sin agente secuencial; define la matriz Q de tres competencias ($C_1$--$C_3$). \\
+Doroudi et al.\ (2019) & Revisión de RL para secuenciación instruccional (fundacional). & Optimizar acierto inmediato difiere de maximizar aprendizaje. & Motiva optimizar ganancia de Hake, ablación de recompensa y prueba BKT. \\
+Corbett \& Anderson (1994) & Modelo oculto de Markov bayesiano BKT (fundacional). & Formaliza dominio latente sin umbral explícito de distancia ZPD. & Entorno externo estructuralmente distinto para descartar circularidad. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Bases teóricas}
+Cada base teórica fundamenta directamente una decisión arquitectónica o estadística del STIA:
+
+\medskip\noindent\textbf{Modelo psicométrico IRT-3PL (Birnbaum, 1968).} La probabilidad de acierto del estudiante con habilidad $\theta_k \in [0,1]$ sobre un ítem con discriminación $a_j$, dificultad ajustada $b_j^{\mathrm{adj}} = b_j + (\mathrm{nivel}-1)\cdot 0.5$ y azar $c = 0.25$ se modela como:
+\begin{equation}
+P(Y_{t,j}=1 \mid \theta_k, a_j, b_j^{\mathrm{adj}}, c) = c + \frac{1-c}{1+\exp\!\left(-1.7\,a_j\left(\theta_k - b_j^{\mathrm{adj}}\right)\right)}, \qquad P_{\mathrm{ef}} = P\,(1 - 0.1\,\mathrm{fatiga}).
+\end{equation}
+\emph{Decisión derivada:} tanto el banco de 300 ítems como el filtro Bayesiano secuencial utilizan esta verosimilitud exacta.
+
+\medskip\noindent\textbf{Comprensión lectora, ZPD, olvido y carga cognitiva (Kintsch, 1998; Vygotsky, 1978; Csikszentmihalyi, 1990; Ebbinghaus, 1885; Sweller, 1988; Gough \& Tunmer, 1986; Perfetti, 2007).} Las tres competencias del CNEB (MINEDU, 2016) evolucionan mediante aprendizaje dentro de la ventana ZPD ($|\theta_k - b_j^{\mathrm{adj}}| < 0.5$) y decaimiento por olvido:
+\begin{equation}
+\theta_k^+ = \theta_k + u(1-\theta_k)\,\mathbf{1}\!\left[|\theta_k - b_j^{\mathrm{adj}}| < 0.5 \wedge Y_{t,j}=1\right], \qquad \theta_m^{\mathrm{next}} = \mathrm{clip}\!\left(\theta_m^+(1-\delta_m),\,0,\,1\right).
+\end{equation}
+\emph{Decisión derivada:} estos siete parámetros pedagógicos estructuran la simulación y el experimento de \emph{slicing} univariado sobre los $N=675$ estudiantes virtuales.
+
+\medskip\noindent\textbf{PPO-clip, regularización $L_2$ y seguridad CMDP (Schulman et al., 2016, 2017; Altman, 1999; García \& Fernández, 2015).} La política lineal calcula $z(s,a) = W_a\,[x_s,1] + w_a\,\Phi(s,a)$ sobre 90 acciones maximizando el objetivo recortado:
+\begin{align}
+L^{\mathrm{CLIP}}(\phi) &= \mathbb{E}_t\!\left[\min\!\left(r_t(\phi)\hat{A}_t,\;\mathrm{clip}(r_t(\phi),\,1-\epsilon,\,1+\epsilon)\hat{A}_t\right)\right], \\
+R_t &= \mathrm{clip}\!\left(0.5\,\Delta\mathrm{KS} + 0.25\,\hat{E} + 0.25\,\hat{F} - 0.5\,\mathrm{costo},\,-1,\,1\right),
+\end{align}
+con $\hat{F} = \exp\!\left(-(b_j^{\mathrm{adj}}-\theta_k^{\mathrm{next}})^2 / (2\sigma_F^2)\right)$. \emph{Decisión derivada:} la penalización $L_2$ sobre $W$ evita sobreajustar textos individuales y el escudo CMDP fuerza el nivel 0 ante cuatro errores consecutivos.
+
+\medskip\noindent\textbf{Estimación cognitiva sin oráculo y proyección neuronal (de la Torre, 2011; Piech et al., 2015; Pandey \& Karypis, 2019; Wang et al., 2020; Zhou et al., 2025; Sutton, 1991; Sutton \& Barto, 2018; Janner et al., 2019).} El filtro Bayesiano IRT-3PL por información de Fisher inicializado con nueve ítems diagnósticos sustituye $\theta^*$ usando solo respuestas binarias $Y_t \in \{0,1\}$ y define la interfaz modular hacia MSKT, NeuralCD y Dyna-PPO en Fase B.
+
+\medskip\noindent\textbf{Design Science Research y evaluación cuasiexperimental (Wieringa, 2014; Shadish et al., 2002; Hake, 1998; Lundberg \& Lee, 2017).} Fundamenta la separación estricta entre validación de laboratorio (Fase A) y validación en aula (Fase B) mediante la ganancia normalizada de Hake:
+\begin{equation}
+\LGsim = \frac{\bar{\theta}_{\mathrm{post}} - \bar{\theta}_{\mathrm{pre}}}{1 - \bar{\theta}_{\mathrm{pre}}}, \qquad g_i = \frac{\mathrm{post}_i - \mathrm{pre}_i}{100 - \mathrm{pre}_i}.
+\end{equation}
+
+\section{Definición de términos}
+\begin{itemize}
+  \item \textbf{Ganancia de aprendizaje simulada ($\LGsim$) y en aula ($g$):} razón normalizada de Hake (1998) sobre la habilidad verdadera tras $T=50$ pasos o sobre el puntaje porcentual escolar pretest/postest.
+  \item \textbf{Variables ZPD (\texttt{zpd\_hit} y \texttt{abs\_gap}):} indicador binario $\mathbf{1}[|\theta_k - b_j^{\mathrm{adj}}| < 0.5]$ y brecha absoluta evaluados antes de observar el ítem del paso $t$ (Vygotsky, 1978).
+  \item \textbf{Oráculo ZPD miope y techo físico:} heurística con acceso a $\theta^*$ que alcanza $+0.0411$; el techo físico ($+0.3255$) es la cota superior al acertar dentro de la ZPD en los 50 pasos.
+  \item \textbf{Escudo CMDP:} regla de seguridad determinista que impone nivel 0 ante una racha de 4 errores consecutivos (Altman, 1999).
+  \item \textbf{DEFF e ICC:} factor de inflación de varianza $\mathrm{DEFF}=1+(m-1)\,\mathrm{ICC}$ por aulas intactas de tamaño $m$ (Shadish et al., 2002).
+  \item \textbf{SLO, $\kappa$ y KR-20:} umbral operativo escolar ($p_{95} < 150\,$ms, error $<0.5\,$\%), concordancia interjueces de Fleiss (1971) ($\kappa \ge 0.75$) y consistencia interna de Kuder y Richardson (1937) ($\text{KR-20} \ge 0.70$).
+\end{itemize}
+
+% ============================================================================
+% CAPITULO III. DESARROLLO DEL TRABAJO DE INVESTIGACION
+% ============================================================================
+\chapter{DESARROLLO DEL TRABAJO DE INVESTIGACIÓN}
+
+\section{Análisis de los datos y resultados}
+Los hallazgos congelados de la versión \texttt{v1.4-final} (commit \texttt{65be674}) se organizan por objetivo específico en la Tabla~\ref{tab:res_obj}. Todas las comparaciones confirmatorias provienen de $n = 30$ particiones vírgenes (\texttt{fold\_seed} $\in \{2027,2028,2029\}$), transferencia externa sin reentrenamiento a BKT y la cohorte institucional ampliada de $N = 675$ alumnos virtuales en los 5 folds ($3\,375$ episodios por política).
+
+\begin{table}[H]
+\centering
+\caption{Resultados consolidados por objetivo específico (versión congelada \texttt{v1.4-final}).}
+\label{tab:res_obj}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Objetivo} & \textbf{Indicador y unidad} & \textbf{Referencia} & \textbf{Resultado obtenido} \\
+\midrule
+OE1 (Vector \texttt{D2}) & $\Delta\LGsim$ ($n=30$ vírgenes); parámetros; BKT & \texttt{FS0} ($-0.0062$); \texttt{FS1} ($+0.0082$); \texttt{Poly2} ($+0.0084$) & \texttt{D2} $= +0.0162$ ($\Delta$ vs \texttt{FS0} $= +0.0225$, $p=0.00003$; vs \texttt{FS1} $= +0.0080$, $p_{\mathrm{Holm}}=0.00229$); 542 parámetros; \texttt{Poly2} BKT $= +0.1007$. \\
+OE2 ($L_2$, recompensa, latencia) & $\LGsim$ global y tercil alto ($n=30$); ablación; $p_{95}$ y RAM & \texttt{D2\_base} ($+0.0162$); \texttt{S12\_Opt} ($+0.0493$); SLO $<150\,$ms & \texttt{Final\_S14\_ConOraculo} $= +0.0545 \pm 0.0185$ ($132.5\,$\% oráculo; $25/30$, $p=0.00001$); sin $\hat{F}$ cae $-0.0756$ ($p=0.0020$); $p_{95}=0.142\,$ms (1 alum.) y $33.19\,$ms (675 alum.); $36.54\,$KB RAM. \\
+OE3 (Sin oráculo $\theta^*$) & $\LGsim$ sin $\theta^*$ ($n=30$); \% oráculo; BKT externo & Meta $\ge 80\,$\% ($+0.0329$); Elo ($+0.0009$); BAU BKT ($+0.0528$) & \texttt{Final\_S14\_SinOraculo} $= +0.0413 \pm 0.0174$ ($100.4\,$\% oráculo; $25/30$, $p=0.00010$, $d_z=0.87$); BKT $= +0.1409$ ($2.67\times$ BAU). \\
+OE4 (Auditoría y $N=675$) & $\Delta\mathrm{AUC}$, $\mathrm{VIF}_{\max}$, $w_a$; $R^2$ en $3\,375$ ep. & $\mathrm{VIF}<2.5$; $w_a[\texttt{abs\_gap}]<0$, $w_a[\texttt{zpd\_hit}]>0$ & \texttt{zpd\_hit} ($+0.0959$, \#1) y \texttt{abs\_gap} ($+0.0140$, \#2); $\mathrm{VIF}_{\max}=2.125$; $w_a=[-1.5728,+1.0297]$; $R^2_{\mathrm{LG}}=0.788$ (olvido $\beta=-0.523$; crítica $\beta_{\mathrm{err}}=-0.316$; fatiga $\Delta R^2_{\mathrm{LG}}=0.000$). \\
+OE5 (Fase B y demo web) & \% mejorados en $N=675$; $d_{\mathrm{ANCOVA}}$; potencia; web & $d \ge 0.50$; potencia $\ge 80\,$\%; app operativa & $98.5\,$\% ($665/675$) supera a BAU; $d_{\mathrm{ANCOVA}}=0.61$; potencia $83.8\,$\% ($n=120$) y $83.5\,$\% con ICC ($n=180$); app en \url{https://tutor-lector-pe.vercel.app} (Fase B planificada). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Evolución confirmatoria sobre 30 particiones vírgenes y transferencia externa a BKT.}
+\label{tab:confirmatoria}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xccccc@{}}
+\toprule
+\textbf{Política / Versión} & \textbf{Usa $\theta^*$} & \textbf{$\LGsim$ ($n=30$ vírgenes)} & \textbf{\% Oráculo} & \textbf{Cohorte $N=675$ ($3\,375$ ep.)} & \textbf{BKT} \\
+\midrule
+\texttt{BAU: Currículo fijo} & No & $-0.0299$ (estándar) & $-72.7\,$\% & $-0.0530\;[-0.0583,-0.0480]$ & $+0.0528$ \\
+\texttt{FS0\_raw13} (PPO crudo) & Sí & $-0.0062 \pm 0.0194$ & $-15.2\,$\% & --- & --- \\
+\texttt{FS1\_zpd4} (17 rasgos) & Sí & $+0.0082 \pm 0.0194$ & $20.0\,$\% & --- & --- \\
+\texttt{Poly2\_NoZPD} (sin ZPD) & Sí & $+0.0084 \pm 0.0124$ & $20.4\,$\% & --- & $+0.1007$ \\
+\texttt{D2\_base} (7 limpios) & Sí & $+0.0162 \pm 0.0170$ & $39.5\,$\% & --- & $+0.1131$ \\
+\texttt{S12\_BayesianIRT\_Pretest9} & No & $+0.0377 \pm 0.0169$ & $91.7\,$\% & --- & $+0.1409$ \\
+\texttt{S12\_D2\_L2\_Opt} ($L_2=0.90$) & Sí & $+0.0493 \pm 0.0201$ & $120.0\,$\% & $+0.0293\;[+0.0239,+0.0345]$ & $+0.1409$ \\
+\textbf{\texttt{Final\_S14\_SinOraculo}} & \textbf{No} & $\mathbf{+0.0413 \pm 0.0174}$ & \textbf{100.4\,\%} & $\mathbf{+0.0189\;[+0.0135,+0.0241]}$ & $\mathbf{+0.1409}$ \\
+\textbf{\texttt{Final\_S14\_ConOraculo}} & \textbf{Sí} & $\mathbf{+0.0545 \pm 0.0185}$ & \textbf{132.5\,\%} & $\mathbf{+0.0353\;[+0.0299,+0.0405]}$ & $\mathbf{+0.1409}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Ablación de los términos de la función de recompensa ($n = 10$ corridas pareadas).}
+\label{tab:ablacion}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}Xcccc@{}}
+\toprule
+\textbf{Variante de recompensa} & \textbf{$\LGsim$ media $\pm$ DE} & \textbf{$\Delta\mathrm{LG}$ vs.\ Completa} & \textbf{Tasa acierto} & \textbf{$p_{\mathrm{perm}}$} \\
+\midrule
+Completa ($\Delta\mathrm{KS}+\hat{E}+\hat{F}-\mathrm{costo}$) & $+0.0511 \pm 0.0237$ & Referencia & $0.695$ & --- \\
+Sin flujo ZPD (sin $\hat{F}$) & $-0.0245 \pm 0.0285$ & $-0.0756$ ($0/10$) & $0.705$ & $0.0020$ \\
+Sin penalización de transición (sin costo) & $+0.0509 \pm 0.0156$ & $-0.0002$ ($5/10$) & $0.695$ & $1.0000$ \\
+Solo flujo y costo (sin $\Delta\mathrm{KS}$ ni $\hat{E}$) & $+0.0503 \pm 0.0183$ & $-0.0008$ ($5/10$) & $0.695$ & $1.0000$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_S14_01_slicing_univariado_pedagogico.png}
+\caption{Slicing univariado \emph{ceteris paribus} (una variable pedagógica a la vez, 40 réplicas en 5 folds; fuente: \texttt{runs\_semana14.json}).}
+\label{fig:slicing_cp}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Descomposición causal de la ganancia y de los errores en la cohorte institucional ($N = 675$; $3\,375$ episodios; $R^2_{\mathrm{LG}} = 0.788$, $R^2_{\mathrm{err}} = 0.179$).}
+\label{tab:drivers}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lXcccc@{}}
+\toprule
+\textbf{Rasgo pedagógico} & \textbf{Sustento educativo} & \textbf{$\beta_{\mathrm{LG}}$} & \textbf{$\Delta R^2_{\mathrm{LG}}$} & \textbf{$\beta_{\mathrm{err}}$} & \textbf{$\Delta R^2_{\mathrm{err}}$} \\
+\midrule
+Tasa de olvido ($\delta$) & Curva de olvido (Ebbinghaus, 1885) & $-0.523$ & $0.271$ & $+0.078$ & $0.006$ \\
+Plasticidad ($u$) & ZPD y asimilación (Vygotsky, 1978) & $+0.409$ & $0.166$ & $-0.049$ & $0.002$ \\
+Habilidad Inferencial ($\theta_{0,2}$) & CNEB / PISA lectura (MINEDU, 2016) & $-0.378$ & $0.142$ & $-0.168$ & $0.028$ \\
+Habilidad Literal ($\theta_{0,1}$) & CNEB / PISA lectura (OECD, 2023) & $-0.338$ & $0.113$ & $-0.193$ & $0.037$ \\
+Habilidad Crítica ($\theta_{0,3}$) & CNEB / PISA lectura (OECD, 2023) & $-0.269$ & $0.072$ & $\mathbf{-0.316}$ & $\mathbf{0.099}$ \\
+Asimetría ($\max-\min$) & Simple View of Reading (Perfetti, 2007) & $+0.052$ & $0.003$ & $-0.018$ & $0.000$ \\
+Sensibilidad a fatiga ($\alpha_f$) & Carga cognitiva (Sweller, 1988) & $-0.010$ & $\mathbf{0.000}$ & $+0.109$ & $0.012$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_S14_02_drivers_error_y_trayectoria.png}
+\caption{Factores explicativos de los errores ($N=675$; $3\,375$ episodios) y recuperación de la competencia crítica en el alumno asimétrico \#68 (30 réplicas en 5 folds con IC 95 \%).}
+\label{fig:drivers}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Perfilado operativo de latencia en CPU sin GPU, micro-batching y escalabilidad institucional (542 parámetros; $36.54\,$KB RAM pico; $0.0\,$\% errores).}
+\label{tab:latencia}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}Xccccc@{}}
+\toprule
+\textbf{Etapa / Escenario de carga} & \textbf{$p_{50}$ (ms)} & \textbf{$p_{95}$ (ms)} & \textbf{$p_{99}$ (ms)} & \textbf{Throughput (req/s)} & \textbf{SLO $<150\,$ms} \\
+\midrule
+Etapa 1: Filtro Bayesiano IRT-3PL & $0.007$ & $0.015$ & $0.032$ & --- & Cumple \\
+Etapa 2: Construcción de rasgos $\Phi(s,a)$ & $0.043$ & $0.078$ & $0.156$ & --- & Cumple \\
+Etapa 3: Inferencia PPO (90 acciones) & $0.004$ & $0.009$ & $0.016$ & --- & Cumple \\
+Etapa 4: Post-proceso S13 + Escudo CMDP & $0.022$ & $0.036$ & $0.072$ & --- & Cumple \\
+\textbf{Total individual (pipeline completo)} & $\mathbf{0.077}$ & $\mathbf{0.142}$ & $\mathbf{0.274}$ & $\mathbf{11\,455}$ & \textbf{Cumple ($1\,056\times$)} \\
+Micro-batch $= 32$ (inferencia PPO vectorizada) & $0.014$ & $0.015$ & $0.017$ & $2\,285\,714$ & Cumple \\
+Ráfaga escolar: 30 alumnos (1 aula) & $1.433$ & $1.805$ & $1.973$ & $20\,339$ & Cumple ($83\times$) \\
+Ráfaga escolar: 100 alumnos (3 aulas) & $4.532$ & $5.201$ & $5.374$ & $21\,538$ & Cumple ($29\times$) \\
+\textbf{Ráfaga institucional: 675 alumnos (1 hilo)} & $\mathbf{31.628}$ & $\mathbf{33.186}$ & $\mathbf{38.060}$ & $\mathbf{21\,029}$ & \textbf{Cumple ($4.5\times$)} \\
+\textbf{Ráfaga institucional: 675 alumnos ($b=32$)} & $\mathbf{0.292}$ & $\mathbf{0.379}$ & $\mathbf{0.469}$ & $\mathbf{2\,229\,194}$ & \textbf{Cumple ($395\times$)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_S14_03_latencia_perfilado_y_slo.png}
+\caption{Perfilado operativo de latencia por etapa, micro-batching y carga institucional (10 a 675 estudiantes concurrentes) frente al SLO de 150 ms.}
+\label{fig:latencia}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_S14_04_consolidacion_final_y_perfiles.png}
+\caption{Evolución confirmatoria final ($n=30$ particiones vírgenes) y contraste de \texttt{Final\_S14\_SinOraculo} frente a BAU en ocho perfiles extremos ($N=675$; $3\,375$ episodios).}
+\label{fig:consolidacion}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Simulación Monte Carlo de potencia ANCOVA (800 réplicas desde $N = 675$; $\mathrm{ICC}=0.03$, $\mathrm{DEFF}=1.87$).}
+\label{tab:potencia}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}cccccX@{}}
+\toprule
+\textbf{Muestra ($n$)} & \textbf{Por grupo} & \textbf{Aulas} & \textbf{Potencia clásica} & \textbf{Potencia con ICC} & \textbf{Decisión muestral} \\
+\midrule
+60 & 30 & 2 & $56.6\,$\% & $36.0\,$\% & Insuficiente (solo piloto) \\
+96 & 48 & 4 & $78.8\,$\% & $57.8\,$\% & Límite inferior clásico \\
+\textbf{120} & \textbf{60} & \textbf{4} & \textbf{83.8\,\%} & $69.2\,$\% & \textbf{Muestra mínima operativa} \\
+\textbf{180} & \textbf{90} & \textbf{6} & \textbf{92.8\,\%} & \textbf{83.5\,\%} & \textbf{Muestra óptima robusta a aula} \\
+240 & 120 & 8 & $97.8\,$\% & $91.4\,$\% & Alta potencia confirmatoria \\
+360 & 180 & 12 & $99.9\,$\% & $98.5\,$\% & Cobertura ampliada \\
+\textbf{675} & \textbf{337} & \textbf{22} & \textbf{100.0\,\%} & \textbf{99.9\,\%} & \textbf{Población institucional completa} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_S14_05_puente_simulacion_aula_675.png}
+\caption{Puente sinérgico Fase A ($N=675$, $98.5\,$\% mejora sobre BAU, $d_{\mathrm{ANCOVA}}=0.61$) hacia la curva de potencia ANCOVA en aula real (Fase B).}
+\label{fig:puente}
+\end{figure}
+
+\section{Discusión e interpretación de los resultados}
+Los resultados demuestran que el valor principal de un tutor adaptativo basado en aprendizaje por refuerzo reside en la representación pedagógica y en la alineación de la recompensa antes que en el tamaño paramétrico de la red. Podar ocho columnas contaminadas y regularizar $W$ con $L_2$ multiplicó por más de tres la ganancia en particiones vírgenes ($+0.0162 \to +0.0545$). La ablación de recompensa (Tabla~\ref{tab:ablacion}) confirmó la advertencia de Doroudi et al.\ (2019): retirar el flujo $\hat{F}$ mantiene un acierto del $70.5\,$\% mientras desploma la ganancia a $-0.0245$ ($\Delta = -0.0756$, $p = 0.0020$). Respecto a la circularidad con el simulador IRT-3PL, dos pruebas acotan dicha amenaza: \texttt{Poly2\_NoZPD} alcanza ganancia positiva sin usar el umbral ZPD ($+0.0084$ en IRT y $+0.1007$ en BKT), y la política congelada sin oráculo obtiene $+0.1409$ en BKT externo ($2.67\times$ el currículo fijo).
+
+Se documentan igualmente cuatro hallazgos adversos relevantes: (1) el historial temporal \texttt{FS2\_hist6} no aportó señal ($+0.0032$, $p = 0.494$) y fue descartado; (2) el estimador \texttt{Elo} online degradó la ventaja a $+0.0009$ ($p = 0.25$); (3) el tercil de alto dominio inicial ($\bar{\theta}_0 > 0.58$) conservó ganancia media negativa ($-0.0663$) por efecto techo ante la escasez de ítems con $b \ge 0.85$; y (4) duplicar la tasa de olvido ($2.0\times$) supera la capacidad de compensación de cualquier secuenciación ($\mathrm{LG} = -0.0947$), imponiendo una cadencia mínima de dos sesiones semanales. Con total transparencia, se reitera que la evidencia cuantitativa actual corresponde a validación de laboratorio (\texttt{LinearPPO-L2} + filtro Bayesiano IRT-3PL) y que la extensión hacia MSKT, NeuralCD y Dyna-PPO, junto con el cuasiexperimento escolar en \url{https://tutor-lector-pe.vercel.app}, constituye la Fase B posterior a la aprobación ética.
+
+\section{Contrastación de la hipótesis}
+La Tabla~\ref{tab:contrastacion} resume la decisión formal de cada hipótesis bajo las reglas preespecificadas.
+
+\begin{table}[H]
+\centering
+\caption{Síntesis de contrastación formal de las hipótesis de investigación.}
+\label{tab:contrastacion}
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{1.6cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Hipótesis & Procedimiento y criterio & Evidencia obtenida (\texttt{v1.4-final}) & Veredicto y alcance \\
+\midrule
+HG & Permutación (Holm), IC 95 \% en $n=30$ ($\ge 40\,$\% oráculo), BKT $>$ BAU; ANCOVA en Fase B. & Con $\theta^*$: $+0.0545$ ($132.5\,$\%); sin $\theta^*$: $+0.0413$ ($100.4\,$\%); BKT $+0.1409$ vs $+0.0528$. & Respaldada en Fase A; Fase B planificada. \\
+HE1 & $\Delta\LGsim(\mathrm{D2}-\mathrm{FS0})>0$, $\Delta\LGsim(\mathrm{D2}-\mathrm{FS1})>0$ ($p_{\mathrm{Holm}}<0.05$) y $\mathrm{D2}>\mathrm{Poly2}$. & $\mathrm{D2}-\mathrm{FS0}=+0.0225$ ($p=0.00003$); $\mathrm{D2}-\mathrm{FS1}=+0.0080$ ($p_{\mathrm{Holm}}=0.00229$); $+0.0162 > +0.0084$. & Respaldada ($n=30$ vírgenes). \\
+HE2 & $\Delta\LGsim>0$ global y tercil alto ($p<0.05$), caída sin $\hat{F}$ y latencia $<1\,$ms. & Global $+0.0493 \to +0.0545$ ($p=0.00001$); tercil alto $-0.0747 \to -0.0663$ ($p=0.00014$); sin $\hat{F}=-0.0756$; $p_{95}=0.142\,$ms. & Respaldada en simulación; pendiente jueces Corpus PE. \\
+HE3 & $\LGsim(\text{sin }\theta^*) \ge 80\,$\% oráculo ($+0.0329$) y superior a \texttt{D2\_base}. & $+0.0413 \pm 0.0174$ ($100.4\,$\% oráculo); $25/30$ vs S12 sin $\theta^*$ ($p=0.00010$, $d_z=0.87$); BKT $+0.1409$. & Respaldada (cierra brecha del oráculo). \\
+HE4 (post-hoc) & \texttt{zpd\_hit} y \texttt{abs\_gap} \#1--\#2 en $\Delta\mathrm{AUC}$, $\mathrm{VIF}<2.5$, $w_a$ coherentes. & $\Delta\mathrm{AUC}=+0.0959$ y $+0.0140$; $\mathrm{VIF}_{\max}=2.125$; $w_a=[-1.5728,+1.0297]$. & Respaldada (coherencia verificada). \\
+HE5 & ANCOVA escolar ($p<0.05$) y $d \ge 0.50$. & En $N=675$ virtual: $98.5\,$\% supera a BAU ($d_{\mathrm{ANCOVA}}=0.61$); potencia $\ge 80\,$\% desde $n=120$--$180$. & Planificada (protocolo y web listos). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% CAPITULO IV. CONCLUSIONES Y RECOMENDACIONES
+% ============================================================================
+\chapter{CONCLUSIONES Y RECOMENDACIONES}
+
+\section{Conclusiones}
+\begin{enumerate}
+  \item Respecto al objetivo general (OG), se demostró en validación computacional reproducible (30 particiones vírgenes y entorno externo BKT) que la política adaptativa congelada del STIA supera significativamente al currículo fijo y a PPO sobre estado crudo, alcanzando $+0.0545 \pm 0.0185$ con oráculo ($132.5\,$\% del oráculo ZPD) y $+0.0413 \pm 0.0174$ sin acceso a la habilidad verdadera ($100.4\,$\% del oráculo; $+0.1409$ en BKT frente a $+0.0528$ del currículo fijo).
+  \item Respecto al OE1, la poda de ocho columnas sin varianza informativa y la incorporación de las dos variables relacionales ZPD (\texttt{D2}, 542 parámetros) produjeron ganancias confirmadas frente a \texttt{FS0} ($+0.0225$, $p=0.00003$) y \texttt{FS1} ($+0.0080$, $p_{\mathrm{Holm}}=0.00229$), superando además a \texttt{Poly2\_NoZPD} ($+0.0084$).
+  \item Respecto al OE2, la regularización $L_2$ en $W$, el término de flujo $\hat{F}$ (cuyo retiro degrada la ganancia en $-0.0756$, $p=0.0020$) y la mitigación post-proceso S13 mejoraron significativamente el rendimiento global y del tercil alto ($p=0.00014$), manteniendo una latencia en CPU de $p_{95}=0.142\,$ms individual, $33.19\,$ms para 675 alumnos simultáneos ($0.38\,$ms vectorizado) y $36.54\,$KB de RAM pico.
+  \item Respecto al OE3, el filtro Bayesiano secuencial IRT-3PL por información de Fisher inicializado con nueve ítems diagnósticos sustituyó eficazmente al oráculo $\theta^*$ operando solo con respuestas binarias, logrando el $100.4\,$\% del oráculo ZPD y superando el umbral del 80 \% y a \texttt{Elo} ($+0.0009$).
+  \item Respecto al OE4, la auditoría \emph{post-hoc} verificó la coherencia pedagógica de los pesos ($w_a=[-1.5728,+1.0297]$, $\mathrm{VIF}_{\max}=2.125$), y el \emph{slicing} univariado sobre $N=675$ alumnos ($3\,375$ episodios, $R^2_{\mathrm{LG}}=0.788$) identificó al olvido $\delta$ como principal factor de pérdida ($\beta=-0.523$), a la baja lectura crítica como principal predictor de errores ($\beta_{\mathrm{err}}=-0.316$) y al escudo CMDP como neutralizador efectivo de la fatiga ($\Delta R^2_{\mathrm{LG}}=0.000$).
+  \item Respecto al OE5, el puente Monte Carlo sobre $N=675$ proyectó mejora sobre BAU en el $98.5\,$\% de los estudiantes ($d_{\mathrm{ANCOVA}}=0.61$), fundamentando una muestra escolar mínima de $n=120$ a $180$ alumnos en cuatro a seis aulas intactas y dejando operativo el prototipo web en \url{https://tutor-lector-pe.vercel.app}.
+\end{enumerate}
+
+\section{Recomendaciones}
+\begin{enumerate}
+  \item Ejecutar la Fase B sobre la población institucional ($N=675$) priorizando seis aulas intactas ($n=180$: 90 experimental y 90 control) para garantizar potencia superior al 80 \% ($83.5\,$\%) bajo correlación intraclase ($\mathrm{ICC}=0.03$), con mínimo operativo de cuatro aulas ($n=120$).
+  \item Calibrar el Corpus Lector PE definitivo de 30 textos peruanos y 300 ítems incorporando lecturas avanzadas con dificultad $b \ge 0.85$ para resolver el efecto techo del tercil superior, validando la matriz Q con tres jueces ($\kappa \ge 0.75$) y pilotaje ($\text{KR-20} \ge 0.70$).
+  \item Establecer una cadencia escolar mínima de dos sesiones semanales separadas por no más de tres días (30--40 minutos) para contrarrestar la sensibilidad al olvido ($\beta=-0.523$).
+  \item Mantener el despliegue en modo web cliente estático autocontenido (\url{https://tutor-lector-pe.vercel.app}, funcionamiento \emph{offline}, latencia sub-milisegundo y respaldo automático al currículo fijo) para laboratorios escolares con conectividad intermitente.
+  \item Realizar las sesiones previas de usabilidad guiada con tres docentes de Comunicación usando el Modo Investigador y formalizar las autorizaciones éticas y consentimientos bajo la Ley N.\textsuperscript{o} 29733 antes del pretest.
+  \item Contrastar la extensión neuronal futura (MSKT, NeuralCD y Dyna-PPO) sobre las bitácoras reales recolectadas en la Fase B contra el punto de referencia congelado \texttt{v1.4-final} empleando las mismas pruebas \texttt{L1--L5} y controles de latencia.
+\end{enumerate}
+
+% ============================================================================
+% REFERENCIAS (APA 7 ESTRICTAMENTE ALFABETICO)
+% ============================================================================
+\chapter*{REFERENCIAS}
+\markboth{REFERENCIAS}{REFERENCIAS}
+\addcontentsline{toc}{chapter}{REFERENCIAS}
+\begin{apabib}\small
+Altman, E. (1999). \emph{Constrained Markov decision processes}. Chapman \& Hall/CRC.
+
+Asociación Médica Mundial. (2013). Declaración de Helsinki: Principios éticos para las investigaciones médicas en seres humanos. \emph{JAMA}, 310(20), 2191--2194. \url{https://doi.org/10.1001/jama.2013.281053}
+
+Birnbaum, A. (1968). Some latent trait models and their use in inferring an examinee's ability. En F. M. Lord \& M. R. Novick (Eds.), \emph{Statistical theories of mental test scores} (pp. 397--479). Addison-Wesley.
+
+Cohen, J. (1988). \emph{Statistical power analysis for the behavioral sciences} (2.\textsuperscript{a} ed.). Lawrence Erlbaum Associates.
+
+Corbett, A. T., \& Anderson, J. R. (1994). Knowledge tracing: Modeling the acquisition of procedural knowledge. \emph{User Modeling and User-Adapted Interaction}, 4(4), 253--278. \url{https://doi.org/10.1007/BF01099821}
+
+Csikszentmihalyi, M. (1990). \emph{Flow: The psychology of optimal experience}. Harper \& Row.
+
+de la Torre, J. (2011). The generalized DINA model framework. \emph{Psychometrika}, 76(2), 179--199. \url{https://doi.org/10.1007/s11336-011-9207-7}
+
+Doroudi, S., Aleven, V., \& Brunskill, E. (2019). Where's the reward? A review of reinforcement learning for instructional sequencing. \emph{International Journal of Artificial Intelligence in Education}, 29(4), 568--620. \url{https://doi.org/10.1007/s40593-019-00187-x}
+
+Ebbinghaus, H. (1885). \emph{Über das Gedächtnis: Untersuchungen zur experimentellen Psychologie}. Duncker \& Humblot.
+
+Fleiss, J. L. (1971). Measuring nominal scale agreement among many raters. \emph{Psychological Bulletin}, 76(5), 378--382. \url{https://doi.org/10.1037/h0031619}
+
+García, J., \& Fernández, F. (2015). A comprehensive survey on safe reinforcement learning. \emph{Journal of Machine Learning Research}, 16(42), 1437--1480. \url{https://jmlr.org/papers/v16/garcia15a.html}
+
+Gough, P. B., \& Tunmer, W. E. (1986). Decoding, reading, and reading disability. \emph{Remedial and Special Education}, 7(1), 6--10. \url{https://doi.org/10.1177/074193258600700104}
+
+Hake, R. R. (1998). Interactive-engagement versus traditional methods: A six-thousand-student survey of mechanics test data for introductory physics courses. \emph{American Journal of Physics}, 66(1), 64--74. \url{https://doi.org/10.1119/1.18809}
+
+Holm, S. (1979). A simple sequentially rejective multiple test procedure. \emph{Scandinavian Journal of Statistics}, 6(2), 65--70. \url{https://doi.org/10.2307/4615733}
+
+Janner, M., Fu, J., Zhang, M., \& Levine, S. (2019). When to trust your model: Model-based policy optimization. \emph{Advances in Neural Information Processing Systems}, 32. \url{https://doi.org/10.48550/arXiv.1906.08253}
+
+Kintsch, W. (1998). \emph{Comprehension: A paradigm for cognition}. Cambridge University Press.
+
+Kuder, G. F., \& Richardson, M. W. (1937). The theory of the estimation of test reliability. \emph{Psychometrika}, 2(3), 151--160. \url{https://doi.org/10.1007/BF02288391}
+
+Lundberg, S. M., \& Lee, S.-I. (2017). A unified approach to interpreting model predictions. \emph{Advances in Neural Information Processing Systems}, 30. \url{https://doi.org/10.48550/arXiv.1705.07874}
+
+Ministerio de Educación del Perú (MINEDU). (2016). \emph{Currículo Nacional de la Educación Básica}. MINEDU.
+
+OECD. (2023). \emph{PISA 2022 results (Volume I): The state of learning and equity in education}. OECD Publishing. \url{https://doi.org/10.1787/53f23881-en}
+
+Pandey, S., \& Karypis, G. (2019). A self-attentive model for knowledge tracing. \emph{Proceedings of EDM 2019}, 384--389. \url{https://doi.org/10.48550/arXiv.1907.06837}
+
+Perfetti, C. A. (2007). Reading ability: Lexical quality to comprehension. \emph{Scientific Studies of Reading}, 11(4), 357--383. \url{https://doi.org/10.1080/10888430701530730}
+
+Piech, C., Bassen, J., Huang, J., Ganguli, S., Sahami, M., Guibas, L. J., \& Sohl-Dickstein, J. (2015). Deep knowledge tracing. \emph{Advances in Neural Information Processing Systems}, 28, 505--513. \url{https://doi.org/10.48550/arXiv.1506.05908}
+
+Schulman, J., Moritz, P., Levine, S., Jordan, M., \& Abbeel, P. (2016). High-dimensional continuous control using generalized advantage estimation. \emph{ICLR 2016}. \url{https://doi.org/10.48550/arXiv.1506.02438}
+
+Schulman, J., Wolski, F., Dhariwal, P., Radford, A., \& Klimov, O. (2017). Proximal policy optimization algorithms. \emph{arXiv preprint arXiv:1707.06347}. \url{https://doi.org/10.48550/arXiv.1707.06347}
+
+Shadish, W. R., Cook, T. D., \& Campbell, D. T. (2002). \emph{Experimental and quasi-experimental designs for generalized causal inference}. Houghton Mifflin.
+
+Shin, D., Shim, Y., Yu, H., Lee, S., Kim, B., \& Choi, Y. (2021). SAINT+: Integrating temporal features for EdNet correctness prediction. \emph{Proceedings of LAK '21}, 490--496. \url{https://doi.org/10.1145/3448139.3448188}
+
+Sutton, R. S. (1991). Dyna, an integrated architecture for learning, planning, and reacting. \emph{ACM SIGART Bulletin}, 2(4), 160--163. \url{https://doi.org/10.1145/122344.122377}
+
+Sutton, R. S., \& Barto, A. G. (2018). \emph{Reinforcement learning: An introduction} (2.\textsuperscript{a} ed.). MIT Press.
+
+Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. \emph{Cognitive Science}, 12(2), 257--285. \url{https://doi.org/10.1207/s15516709cog1202_4}
+
+Vygotsky, L. S. (1978). \emph{Mind in society: The development of higher psychological processes}. Harvard University Press.
+
+Wang, F., Liu, Q., Chen, E., Huang, Z., Chen, Y., Yin, Y., Huang, Z., \& Wang, S. (2020). Neural cognitive diagnosis for intelligent education systems. \emph{Proceedings of AAAI}, 34(04), 6153--6161. \url{https://doi.org/10.1609/aaai.v34i04.6080}
+
+Wieringa, R. J. (2014). \emph{Design science methodology for information systems and software engineering}. Springer. \url{https://doi.org/10.1007/978-3-662-43839-8}
+
+Zerkouk, M., Mihoubi, M., \& Chikhaoui, B. (2025). A comprehensive review of AI-based intelligent tutoring systems: Applications and challenges. \emph{arXiv preprint arXiv:2507.18882}. \url{https://doi.org/10.48550/arXiv.2507.18882}
+
+Zhou, X., Zhang, Z., Xie, X., \& Zhang, J. (2025). Deep learning based knowledge tracing in intelligent tutoring systems. \emph{Scientific Reports}, 15, 21395. \url{https://doi.org/10.1038/s41598-025-07422-7}
+\end{apabib}
+
+% ============================================================================
+% ANEXOS
+% ============================================================================
+\markboth{ANEXOS}{ANEXOS}
+\begin{landscape}
+\chapter*{ANEXOS}
+\addcontentsline{toc}{chapter}{ANEXOS}
+\section*{Anexo 1. Matriz de consistencia}
+\addcontentsline{toc}{section}{Anexo 1. Matriz de consistencia}
+\vspace{-4pt}
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\multicolumn{6}{@{}p{\linewidth}@{}}{\textbf{Título:} Sistema de Tutoría Inteligente Adaptativa para Comprensión Lectora mediante Deep Reinforcement Learning Integrado con MSKT y NeuralCD: Un Enfoque Basado en Literatura Peruana.} \\
+\midrule
+\textbf{Problema de estudio} & \textbf{Problemas} & \textbf{Objetivos} & \textbf{Hipótesis} & \textbf{Variables y dimensiones} & \textbf{Diseño metodológico} \\
+\midrule
+Brecha de adecuación pedagógica en comprensión lectora (literal, inferencial y crítica) en 3.\textsuperscript{er} grado de secundaria del Perú (PISA 2022: 50 \% vs.\ 74 \% OCDE). Validación en dos fases: Fase A (\emph{in silico} IRT-3PL y BKT, \texttt{v1.4-final}) y Fase B (aula escolar, población $N=675$; muestra $n=120$--$180$). &
+\textbf{PG:} ¿En qué medida el STIA mejora la ganancia lectora en simulación IRT-3PL/BKT y en 3.\textsuperscript{er} grado frente a políticas fijas, aleatorias y \texttt{FS0}?\newline
+\textbf{PE1:} Aporte de \texttt{D2} vs.\ \texttt{FS0}, \texttt{FS1} y \texttt{Poly2}.\newline
+\textbf{PE2:} Efecto de $L_2$, flujo $\hat{F}$ y mitigación S13 en slices y latencia.\newline
+\textbf{PE3:} Retención ($\ge 80\,$\%) al sustituir $\theta^*$ por estimador causal.\newline
+\textbf{PE4:} Auditoría \emph{post-hoc} ($\Delta$AUC, SHAP, VIF, $w_a$).\newline
+\textbf{PE5:} Ganancia de Hake ($g$) en aula real vs.\ secuencia fija. &
+\textbf{OG:} Determinar la mejora en ganancia lectora de la política adaptativa del STIA frente a referencias en simulación y aula.\newline
+\textbf{OE1:} Evaluar \texttt{D2} vs.\ \texttt{FS0}, \texttt{FS1} y \texttt{Poly2}.\newline
+\textbf{OE2:} Optimizar $L_2$, ablación de recompensa, mitigación S13 y latencia.\newline
+\textbf{OE3:} Sustituir $\theta^*$ por filtro Bayesiano IRT-3PL (extensible a MSKT/NeuralCD).\newline
+\textbf{OE4:} Auditar \emph{post-hoc} pesos y drivers de error en $N=675$.\newline
+\textbf{OE5:} Validar en cuasiexperimento escolar ANCOVA y prototipo web. &
+\textbf{HG:} STIA supera referencias en simulación ($\Delta\LGsim>0$, $p_{\mathrm{Holm}}<0.05$, $\ge 40\,$\% oráculo, BKT $>$ BAU) y en aula (ANCOVA $p<0.05$).\newline
+\textbf{HE1:} \texttt{D2} $>$ \texttt{FS0}, \texttt{FS1} y \texttt{Poly2}.\newline
+\textbf{HE2:} $L_2$ + $\hat{F}$ + S13 superan baseline global y tercil alto ($<1\,$ms).\newline
+\textbf{HE3:} Sin $\theta^*$, $\ge 80\,$\% oráculo y $>$ \texttt{D2\_base}.\newline
+\textbf{HE4:} \texttt{zpd\_hit}/\texttt{abs\_gap} \#1--\#2, $\mathrm{VIF}<2.5$, $w_a$ coherentes.\newline
+\textbf{HE5:} ANCOVA $p<0.05$ y $d \ge 0.50$. &
+\textbf{VI1:} Política adaptativa (STIA vs.\ referencias).\newline
+\textbf{VI2:} Estimador cognitivo ($\theta^*$, Elo, Bayes pretest 9).\newline
+\textbf{VD1:} $\LGsim$ y $\mathrm{LG}_{\mathrm{BKT}}$.\newline
+\textbf{VD2:} Ganancia $g$ de Hake en aula.\newline
+\textbf{VC1--VC2:} Banco IRT/matriz Q; perfil basal (7 rasgos), fatiga y asistencia. &
+\textbf{Tipo/Nivel:} Aplicada, cuantitativa, explicativa.\newline
+\textbf{Método:} DSR (Wieringa, 2014).\newline
+\textbf{Población/Muestra:} Fase A: 100 desarrollo, 30 vírgenes, $N=675$ institucional ($3\,375$ ep.). Fase B: $N=675$; $n=120$--$180$ (4--6 aulas).\newline
+\textbf{Recolección:} Simulador, logs SHA-256, Corpus PE y bitácoras web (Ley 29733).\newline
+\textbf{Análisis:} Permutación (Holm), bootstrap 95 \%, $d_z$, $R^2$, ANCOVA con ICC/DEFF. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\vspace{-4pt}
+{\footnotesize\noindent\textbf{Autores:} Flores Rivera, Amit Roy; Urrego Montoya, Yasmin (Grupo 2 --- FIIS--UNI). \textbf{Elaboración:} Propia (versión congelada \texttt{v1.4-final}, 2026).}
+\end{landscape}
+\markboth{ANEXOS}{ANEXOS}
+
+\section*{Anexo 2. Evidencia complementaria}
+\addcontentsline{toc}{section}{Anexo 2. Evidencia complementaria}
+
+\noindent\textbf{2.A. Trazabilidad del repositorio, huellas SHA-256 y errata formalizada.}
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Etapa} & \textbf{Rama en GitHub} & \textbf{Commit} & \textbf{Entregable verificable} \\
+\midrule
+Sem.\ 4 --- EDA & \nolinkurl{eda} & \texttt{723cbf8} & Auditoría de 300 ítems IRT-3PL y \nolinkurl{01_EDA.ipynb} \\
+Sem.\ 5--6 --- FE & \nolinkurl{feature-engineering} / \nolinkurl{data-centric-audit-and-pruning} & \texttt{b1dd663} / \texttt{b8795ab} & Señales ZPD, pruebas \texttt{L1--L5} y poda $17 \to 7$ (\texttt{D2}) \\
+Sem.\ 7--9 --- Saneam. & \nolinkurl{feat/hyperparameter-optimization} & \texttt{77c6cfe} & Errata formalizada, $\Delta\mathrm{AUC}$/SHAP/VIF y evidencia base \\
+Sem.\ 10 --- Confirm. & \nolinkurl{feat/confirmatory-eval} & \texttt{23e22d8} & 30 particiones vírgenes (\texttt{D2}$-$\texttt{FS1} $=+0.0080$, $p=0.00229$) \\
+Sem.\ 11 --- Mejora & \nolinkurl{feat/semana11-model-improvement-and-robustness} & \texttt{6e4612f} & Regularización $L_2$, Bayes IRT y transferencia BKT \\
+Sem.\ 12 --- Sprint 4 & \nolinkurl{feat/semana12-final-sprint} & \texttt{88d2bb7} & Confirmatoria $n=30$ ($+0.0493$ / $+0.0377$), \texttt{Poly2} y matriz \\
+Sem.\ 13 --- Consolid. & \nolinkurl{feat/semana13-sprint4-consolidacion} & \texttt{78784ad} & Ablación recompensa ($-0.0756$), 5-slice y mitigación ($+0.0413$) \\
+Sem.\ 14 --- Cierre & \nolinkurl{feat/semana14-resultados-finales-y-tarjetas} & \texttt{65be674} & Slicing $N=675$ ($3\,375$ ep.), puente ANCOVA, SLO 675, tarjetas y web \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent\emph{Huella SHA-256 de \texttt{data/item\_bank.csv}:}\\
+{\footnotesize\texttt{07ed76f0bee0a21da9e7b820b4990dda1e8024695353c9308672b961b48d4706}}.\\
+\emph{Errata formal:} las cifras tempranas de un borrador previo ($0.50$--$0.53$) fueron retiradas al no regenerarse desde código versionado y superar el techo físico ($0.3255$); toda cifra aquí reportada se reproduce con \texttt{python -m unittest discover -s tests -v} y \texttt{python -m src.semana14}.
+
+\medskip\noindent\textbf{2.B. Diccionario de variables y controles automatizados (7/7 PASS).} El vector \texttt{D2} conserva cinco estados limpios ($\hat{\theta}_1,\hat{\theta}_2,\hat{\theta}_3,t/50,b_{t-1}$) y dos rasgos relacionales (\texttt{abs\_gap}, \texttt{zpd\_hit}; $\mathrm{VIF}_{\max}=2.125$), descartando ocho columnas constantes/ruidosas y dos colineales. Las suites \texttt{tests/test\_leakage\_checks.py} y \texttt{tests/test\_s14\_deployment\_checks.py} aprueban \texttt{7/7} controles en $0.16\,$s (\texttt{L1--L5}, SHA-256, esquema de \texttt{policy\_s12\_frozen.json}, estabilidad Bayesiana, disponibilidad de \texttt{app/tutor\_lector\_pe.html} y SLO $<150\,$ms).
+
+\medskip\noindent\textbf{2.C. Síntesis de Model Card y Data Card (\texttt{v1.4-final}).} Versionadas íntegras en \texttt{docs/MODEL\_CARD.md} y \texttt{docs/DATA\_CARD.md}. Uso previsto: práctica lectora escolar supervisada por docente; fuera de alcance: calificación sumativa automática o diagnóstico clínico. Sesgos acotados: olvido $\delta$, efecto techo en $\bar{\theta}_0 > 0.58$ y errores en baja lectura crítica. Privacidad: códigos anónimos aleatorios y tabla AES-256 conforme a la Ley N.\textsuperscript{o} 29733.
+
+\medskip\noindent\textbf{2.D. Protocolo Fase B y prototipo en vivo.} Interfaz desplegada en \url{https://tutor-lector-pe.vercel.app} (\texttt{app/tutor\_lector\_pe.html}, modo \emph{offline}, lectura nocturna, Modo Investigador y exportación CSV/JSON). Intervención de cuatro semanas (dos sesiones/semana de 30--40 min), pretest, postest y análisis ANCOVA ajustado por pretest y aula, con institución educativa alterna como plan de contingencia.
+
+\medskip\noindent\textbf{2.E. Constancia de aprobación del Plan de Tesis (Criterio 7).} Espacio reservado para adjuntar la evidencia formal de aprobación del Plan de Tesis suscrita por la Asesora y la Unidad de Posgrado de la FIIS--UNI.
+
+\end{document}
