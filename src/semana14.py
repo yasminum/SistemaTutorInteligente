@@ -375,10 +375,21 @@ def compute_univariate_slicing(cohort, ep_rows_by_policy):
     return slicing_out
 
 
-def compute_ceteris_paribus(runner_opt, runner_birt, bank, b_adj_all, a3):
+def _train_only_fold(fold):
+    bank = ItemBank(CFG["bank_seed"])
+    r_opt = make_runner_s12("S12_D2_L2_Opt", fold, 0, bank)
+    r_opt.train()
+    r_birt = make_runner_s12("S12_BayesianIRT_Pretest9", fold, 0, bank)
+    r_birt.train()
+    f_opt = _FrozenRunner(r_opt.fb, r_opt.scaler, r_opt.agent.W, r_opt.agent.wa)
+    f_birt = _FrozenRunner(r_birt.fb, r_birt.scaler, r_birt.agent.W, r_birt.agent.wa)
+    return (fold, f_opt, f_birt)
+
+
+def compute_ceteris_paribus(trained_folds, bank, b_adj_all, a3):
     """
     Experimento ceteris paribus estricto (una sola variable a la vez manteniendo las otras 6 fijas
-    en su valor mediano de referencia). Evalua 40 repeticiones por nivel para precision estadistica.
+    en su valor mediano de referencia). Evalua 40 repeticiones distribuidas en los 5 folds (8 reps x 5 folds).
     """
     base = {
         "sid": 900,
@@ -408,6 +419,7 @@ def compute_ceteris_paribus(runner_opt, runner_birt, bank, b_adj_all, a3):
                           ("Vulnerable (0.11)", lambda p: p.__setitem__("alpha_fatigue", 0.11))],
     }
     res = {}
+    n_folds = len(trained_folds)
     for vname, levels in sweeps.items():
         res[vname] = {}
         for lbl, mut in levels:
@@ -417,7 +429,8 @@ def compute_ceteris_paribus(runner_opt, runner_birt, bank, b_adj_all, a3):
             for pol in ("BAU_Curriculo_Fijo", "Baseline_S12_D2_L2_Opt", "Final_S14_SinOraculo", "Final_S14_ConOraculo"):
                 lgs, errs = [], []
                 for rep in range(40):
-                    r_ep = _simulate_pedagogical_episode(prof, pol, runner_opt, runner_birt, bank, rep, b_adj_all, a3)
+                    _, r_opt, r_birt = trained_folds[rep % n_folds]
+                    r_ep = _simulate_pedagogical_episode(prof, pol, r_opt, r_birt, bank, rep, b_adj_all, a3)
                     lgs.append(r_ep["lg"])
                     errs.append(r_ep["err_rate"])
                 ci = bootstrap_ci(lgs, n_boot=3000, seed=2026)
@@ -981,16 +994,16 @@ def main():
     univariate_slicing = compute_univariate_slicing(cohort, ep_rows_by_pol)
     error_drivers_opt = compute_error_drivers(cohort, ep_rows_by_pol["Final_S14_ConOraculo"])
     error_drivers_birt = compute_error_drivers(cohort, ep_rows_by_pol["Final_S14_SinOraculo"])
-    phase_b_bridge = compute_phase_b_power_bridge(cohort, ep_rows_by_pol, icc=0.03, students_per_class=30, n_mc=600)
-    print(f"  [PUENTE FASE B (N=675)] d_Cohen={phase_b_bridge['cohen_d_population']:.3f}, "
+    phase_b_bridge = compute_phase_b_power_bridge(cohort, ep_rows_by_pol, icc=0.03, students_per_class=30, n_mc=800)
+    print(f"  [PUENTE FASE B (N=675)] d_ANCOVA={phase_b_bridge['cohen_d_population']:.3f}, "
           f"%mejorados={phase_b_bridge['pct_students_improved']:.1f}%, "
           f"Potencia(n=120, ICC=0.03)={phase_b_bridge['power_curve'][2]['power_clustered_icc_pct']:.1f}%")
     print(f"  [DRIVERS SIN ORACULO] R2_LG={error_drivers_birt['r2_lg_total']:.3f}, R2_ERR={error_drivers_birt['r2_err_total']:.3f}")
     for f in error_drivers_birt["features"]:
         print(f"    {f['label']:18s}: beta_LG={f['beta_lg']:+.3f} (dR2={f['delta_r2_lg']:.3f}) | beta_ERR={f['beta_err']:+.3f} (dR2={f['delta_r2_err']:.3f})")
 
-    print("[3/4] Ejecutando experimento ceteris paribus (una variable a la vez) y trayectoria media alumno #68 (30 reps)...", flush=True)
-    cp_results = compute_ceteris_paribus(r_opt, r_birt, bank, b_adj_all, a3)
+    print("[3/4] Ejecutando experimento ceteris paribus (una variable a la vez, 5 folds) y trayectoria media alumno #68 (30 reps)...", flush=True)
+    cp_results = compute_ceteris_paribus(trained_folds, bank, b_adj_all, a3)
 
     prof_68 = {"sid": 68, "theta0": [0.6856, 0.9738, 0.1385], "u_learn": 0.035, "delta_forget": 0.0030, "alpha_fatigue": 0.05}
     traj_68 = {}

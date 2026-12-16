@@ -1011,27 +1011,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.1209,
-          "sd": 0.0398,
-          "ci_low": 0.109,
-          "ci_high": 0.1336,
-          "err_rate": 0.319
+          "mean": 0.1198,
+          "sd": 0.0374,
+          "ci_low": 0.1085,
+          "ci_high": 0.1316,
+          "err_rate": 0.3195
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.0852,
-          "sd": 0.0291,
-          "ci_low": 0.0763,
-          "ci_high": 0.0947,
-          "err_rate": 0.3295
+          "mean": 0.0843,
+          "sd": 0.0379,
+          "ci_low": 0.0731,
+          "ci_high": 0.0959,
+          "err_rate": 0.3195
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.1209,
-          "sd": 0.0398,
-          "ci_low": 0.109,
-          "ci_high": 0.1336,
-          "err_rate": 0.319
+          "mean": 0.1202,
+          "sd": 0.038,
+          "ci_low": 0.1089,
+          "ci_high": 0.1319,
+          "err_rate": 0.3185
         }
       },
       "Medio (0.50)": {
@@ -1045,27 +1045,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.0954,
-          "sd": 0.0387,
-          "ci_low": 0.0836,
-          "ci_high": 0.1077,
-          "err_rate": 0.2975
+          "mean": 0.0872,
+          "sd": 0.0386,
+          "ci_low": 0.0752,
+          "ci_high": 0.0996,
+          "err_rate": 0.2945
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.0571,
-          "sd": 0.0458,
-          "ci_low": 0.0429,
-          "ci_high": 0.0707,
-          "err_rate": 0.2865
+          "mean": 0.0478,
+          "sd": 0.0455,
+          "ci_low": 0.034,
+          "ci_high": 0.0621,
+          "err_rate": 0.288
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.0954,
-          "sd": 0.0387,
-          "ci_low": 0.0836,
-          "ci_high": 0.1077,
-          "err_rate": 0.2975
+          "mean": 0.0926,
+          "sd": 0.0377,
+          "ci_low": 0.0812,
+          "ci_high": 0.1046,
+          "err_rate": 0.293
         }
       },
       "Alto (0.80)": {
@@ -1079,27 +1079,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.0006,
-          "sd": 0.043,
-          "ci_low": -0.013,
-          "ci_high": 0.0138,
-          "err_rate": 0.257
+          "mean": -0.0112,
+          "sd": 0.049,
+          "ci_low": -0.0259,
+          "ci_high": 0.0044,
+          "err_rate": 0.302
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": -0.0392,
-          "sd": 0.0644,
-          "ci_low": -0.0578,
-          "ci_high": -0.0183,
-          "err_rate": 0.2735
+          "mean": -0.0405,
+          "sd": 0.0492,
+          "ci_low": -0.0559,
+          "ci_high": -0.0249,
+          "err_rate": 0.274
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.0181,
-          "sd": 0.0432,
-          "ci_low": 0.0042,
-          "ci_high": 0.0321,
-          "err_rate": 0.2785
+          "mean": 0.0006,
+          "sd": 0.0521,
+          "ci_low": -0.0152,
+          "ci_high": 0.017,
+          "err_rate": 0.298
         }
       }
     },
@@ -1115,27 +1115,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.1243,
-          "sd": 0.0384,
-          "ci_low": 0.1126,
-          "ci_high": 0.136,
-          "err_rate": 0.318
+          "mean": 0.1193,
+          "sd": 0.0397,
+          "ci_low": 0.1075,
+          "ci_high": 0.1315,
+          "err_rate": 0.307
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.0865,
-          "sd": 0.05,
-          "ci_low": 0.0719,
-          "ci_high": 0.1015,
+          "mean": 0.1011,
+          "sd": 0.0444,
+          "ci_low": 0.0874,
+          "ci_high": 0.1147,
           "err_rate": 0.304
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.1252,
-          "sd": 0.0377,
-          "ci_low": 0.1136,
-          "ci_high": 0.1368,
-          "err_rate": 0.316
+          "mean": 0.1268,
+          "sd": 0.0407,
+          "ci_low": 0.1147,
+          "ci_high": 0.1397,
+          "err_rate": 0.307
         }
       },
       "Medio (0.50)": {
@@ -1149,27 +1149,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.0954,
-          "sd": 0.0387,
-          "ci_low": 0.0836,
-          "ci_high": 0.1077,
-          "err_rate": 0.2975
+          "mean": 0.0872,
+          "sd": 0.0386,
+          "ci_low": 0.0752,
+          "ci_high": 0.0996,
+          "err_rate": 0.2945
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.0571,
-          "sd": 0.0458,
-          "ci_low": 0.0429,
-          "ci_high": 0.0707,
-          "err_rate": 0.2865
+          "mean": 0.0478,
+          "sd": 0.0455,
+          "ci_low": 0.034,
+          "ci_high": 0.0621,
+          "err_rate": 0.288
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.0954,
-          "sd": 0.0387,
-          "ci_low": 0.0836,
-          "ci_high": 0.1077,
-          "err_rate": 0.2975
+          "mean": 0.0926,
+          "sd": 0.0377,
+          "ci_low": 0.0812,
+          "ci_high": 0.1046,
+          "err_rate": 0.293
         }
       },
       "Alto (0.80)": {
@@ -1183,27 +1183,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": -0.0012,
-          "sd": 0.0314,
-          "ci_low": -0.0113,
-          "ci_high": 0.0084,
-          "err_rate": 0.2515
+          "mean": -0.0061,
+          "sd": 0.0392,
+          "ci_low": -0.0182,
+          "ci_high": 0.006,
+          "err_rate": 0.2825
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": -0.0227,
-          "sd": 0.0379,
-          "ci_low": -0.0337,
-          "ci_high": -0.0105,
-          "err_rate": 0.282
+          "mean": -0.0313,
+          "sd": 0.0426,
+          "ci_low": -0.0446,
+          "ci_high": -0.019,
+          "err_rate": 0.2765
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.0049,
-          "sd": 0.0324,
-          "ci_low": -0.0055,
-          "ci_high": 0.0149,
-          "err_rate": 0.256
+          "mean": -0.0111,
+          "sd": 0.0299,
+          "ci_low": -0.0207,
+          "ci_high": -0.0023,
+          "err_rate": 0.293
         }
       }
     },
@@ -1219,27 +1219,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.0799,
-          "sd": 0.0551,
-          "ci_low": 0.0637,
-          "ci_high": 0.0977,
-          "err_rate": 0.3205
+          "mean": 0.0877,
+          "sd": 0.0402,
+          "ci_low": 0.0747,
+          "ci_high": 0.0998,
+          "err_rate": 0.299
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.0898,
-          "sd": 0.0412,
-          "ci_low": 0.0771,
-          "ci_high": 0.1026,
-          "err_rate": 0.3265
+          "mean": 0.0868,
+          "sd": 0.0404,
+          "ci_low": 0.0746,
+          "ci_high": 0.0991,
+          "err_rate": 0.32
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.1104,
-          "sd": 0.0404,
-          "ci_low": 0.099,
-          "ci_high": 0.124,
-          "err_rate": 0.333
+          "mean": 0.0972,
+          "sd": 0.0409,
+          "ci_low": 0.0845,
+          "ci_high": 0.1095,
+          "err_rate": 0.3105
         }
       },
       "Medio (0.50)": {
@@ -1253,27 +1253,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.0954,
-          "sd": 0.0387,
-          "ci_low": 0.0836,
-          "ci_high": 0.1077,
-          "err_rate": 0.2975
+          "mean": 0.0872,
+          "sd": 0.0386,
+          "ci_low": 0.0752,
+          "ci_high": 0.0996,
+          "err_rate": 0.2945
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.0571,
-          "sd": 0.0458,
-          "ci_low": 0.0429,
-          "ci_high": 0.0707,
-          "err_rate": 0.2865
+          "mean": 0.0478,
+          "sd": 0.0455,
+          "ci_low": 0.034,
+          "ci_high": 0.0621,
+          "err_rate": 0.288
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.0954,
-          "sd": 0.0387,
-          "ci_low": 0.0836,
-          "ci_high": 0.1077,
-          "err_rate": 0.2975
+          "mean": 0.0926,
+          "sd": 0.0377,
+          "ci_low": 0.0812,
+          "ci_high": 0.1046,
+          "err_rate": 0.293
         }
       },
       "Alto (0.80)": {
@@ -1287,27 +1287,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.0425,
-          "sd": 0.0414,
-          "ci_low": 0.0301,
-          "ci_high": 0.0552,
-          "err_rate": 0.26
+          "mean": 0.0174,
+          "sd": 0.0495,
+          "ci_low": 0.0023,
+          "ci_high": 0.0329,
+          "err_rate": 0.2785
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.02,
-          "sd": 0.0416,
-          "ci_low": 0.0078,
-          "ci_high": 0.0326,
-          "err_rate": 0.2595
+          "mean": 0.0125,
+          "sd": 0.0403,
+          "ci_low": 0.0003,
+          "ci_high": 0.0245,
+          "err_rate": 0.251
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.0425,
-          "sd": 0.0414,
-          "ci_low": 0.0301,
-          "ci_high": 0.0552,
-          "err_rate": 0.26
+          "mean": 0.0264,
+          "sd": 0.0447,
+          "ci_low": 0.0124,
+          "ci_high": 0.0402,
+          "err_rate": 0.2725
         }
       }
     },
@@ -1323,27 +1323,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": -0.0134,
-          "sd": 0.0219,
-          "ci_low": -0.02,
-          "ci_high": -0.0064,
-          "err_rate": 0.3075
+          "mean": -0.0164,
+          "sd": 0.0192,
+          "ci_low": -0.0221,
+          "ci_high": -0.0103,
+          "err_rate": 0.305
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": -0.0323,
-          "sd": 0.0255,
-          "ci_low": -0.0402,
-          "ci_high": -0.0247,
-          "err_rate": 0.292
+          "mean": -0.041,
+          "sd": 0.0251,
+          "ci_low": -0.0487,
+          "ci_high": -0.033,
+          "err_rate": 0.296
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": -0.0134,
-          "sd": 0.0219,
-          "ci_low": -0.02,
-          "ci_high": -0.0064,
-          "err_rate": 0.3075
+          "mean": -0.0136,
+          "sd": 0.022,
+          "ci_low": -0.0202,
+          "ci_high": -0.0065,
+          "err_rate": 0.307
         }
       },
       "Medio (0.035)": {
@@ -1357,27 +1357,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.0954,
-          "sd": 0.0387,
-          "ci_low": 0.0836,
-          "ci_high": 0.1077,
-          "err_rate": 0.2975
+          "mean": 0.0872,
+          "sd": 0.0386,
+          "ci_low": 0.0752,
+          "ci_high": 0.0996,
+          "err_rate": 0.2945
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.0571,
-          "sd": 0.0458,
-          "ci_low": 0.0429,
-          "ci_high": 0.0707,
-          "err_rate": 0.2865
+          "mean": 0.0478,
+          "sd": 0.0455,
+          "ci_low": 0.034,
+          "ci_high": 0.0621,
+          "err_rate": 0.288
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.0954,
-          "sd": 0.0387,
-          "ci_low": 0.0836,
-          "ci_high": 0.1077,
-          "err_rate": 0.2975
+          "mean": 0.0926,
+          "sd": 0.0377,
+          "ci_low": 0.0812,
+          "ci_high": 0.1046,
+          "err_rate": 0.293
         }
       },
       "R\u00e1pido (0.055)": {
@@ -1391,27 +1391,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.2066,
-          "sd": 0.0474,
-          "ci_low": 0.1924,
-          "ci_high": 0.222,
-          "err_rate": 0.286
+          "mean": 0.1871,
+          "sd": 0.0505,
+          "ci_low": 0.1717,
+          "ci_high": 0.203,
+          "err_rate": 0.2915
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.1493,
-          "sd": 0.0636,
-          "ci_low": 0.1293,
-          "ci_high": 0.1689,
-          "err_rate": 0.2825
+          "mean": 0.1411,
+          "sd": 0.06,
+          "ci_low": 0.1225,
+          "ci_high": 0.1599,
+          "err_rate": 0.287
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.2067,
-          "sd": 0.0474,
-          "ci_low": 0.1925,
-          "ci_high": 0.222,
-          "err_rate": 0.285
+          "mean": 0.2003,
+          "sd": 0.0414,
+          "ci_low": 0.1877,
+          "ci_high": 0.2138,
+          "err_rate": 0.2865
         }
       }
     },
@@ -1427,27 +1427,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.1886,
-          "sd": 0.0375,
-          "ci_low": 0.1775,
-          "ci_high": 0.2005,
-          "err_rate": 0.291
+          "mean": 0.1744,
+          "sd": 0.0373,
+          "ci_low": 0.1631,
+          "ci_high": 0.1864,
+          "err_rate": 0.2905
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.1475,
-          "sd": 0.0455,
-          "ci_low": 0.1332,
-          "ci_high": 0.1614,
-          "err_rate": 0.28
+          "mean": 0.1429,
+          "sd": 0.0421,
+          "ci_low": 0.1299,
+          "ci_high": 0.1555,
+          "err_rate": 0.2825
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.1888,
-          "sd": 0.0378,
-          "ci_low": 0.1776,
-          "ci_high": 0.2008,
-          "err_rate": 0.2895
+          "mean": 0.1834,
+          "sd": 0.0328,
+          "ci_low": 0.1736,
+          "ci_high": 0.1938,
+          "err_rate": 0.287
         }
       },
       "Moderado (0.003)": {
@@ -1461,27 +1461,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.0954,
-          "sd": 0.0387,
-          "ci_low": 0.0836,
-          "ci_high": 0.1077,
-          "err_rate": 0.2975
+          "mean": 0.0872,
+          "sd": 0.0386,
+          "ci_low": 0.0752,
+          "ci_high": 0.0996,
+          "err_rate": 0.2945
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.0571,
-          "sd": 0.0458,
-          "ci_low": 0.0429,
-          "ci_high": 0.0707,
-          "err_rate": 0.2865
+          "mean": 0.0478,
+          "sd": 0.0455,
+          "ci_low": 0.034,
+          "ci_high": 0.0621,
+          "err_rate": 0.288
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.0954,
-          "sd": 0.0387,
-          "ci_low": 0.0836,
-          "ci_high": 0.1077,
-          "err_rate": 0.2975
+          "mean": 0.0926,
+          "sd": 0.0377,
+          "ci_low": 0.0812,
+          "ci_high": 0.1046,
+          "err_rate": 0.293
         }
       },
       "Olvido alto (0.006)": {
@@ -1495,27 +1495,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": -0.0314,
-          "sd": 0.0389,
-          "ci_low": -0.0432,
-          "ci_high": -0.019,
+          "mean": -0.04,
+          "sd": 0.0408,
+          "ci_low": -0.0527,
+          "ci_high": -0.0275,
           "err_rate": 0.309
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": -0.0607,
-          "sd": 0.0459,
-          "ci_low": -0.0747,
-          "ci_high": -0.0469,
-          "err_rate": 0.2885
+          "mean": -0.0766,
+          "sd": 0.0454,
+          "ci_low": -0.0902,
+          "ci_high": -0.0622,
+          "err_rate": 0.294
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": -0.0314,
-          "sd": 0.0389,
-          "ci_low": -0.0432,
-          "ci_high": -0.019,
-          "err_rate": 0.309
+          "mean": -0.0323,
+          "sd": 0.0381,
+          "ci_low": -0.0438,
+          "ci_high": -0.0203,
+          "err_rate": 0.3075
         }
       }
     },
@@ -1531,27 +1531,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.0968,
-          "sd": 0.0388,
-          "ci_low": 0.0851,
-          "ci_high": 0.1093,
-          "err_rate": 0.2935
+          "mean": 0.0863,
+          "sd": 0.0391,
+          "ci_low": 0.0744,
+          "ci_high": 0.099,
+          "err_rate": 0.2925
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.0597,
-          "sd": 0.0442,
-          "ci_low": 0.046,
-          "ci_high": 0.0729,
-          "err_rate": 0.289
+          "mean": 0.0519,
+          "sd": 0.0446,
+          "ci_low": 0.0384,
+          "ci_high": 0.0658,
+          "err_rate": 0.2855
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.0968,
-          "sd": 0.0388,
-          "ci_low": 0.0851,
-          "ci_high": 0.1093,
-          "err_rate": 0.2935
+          "mean": 0.094,
+          "sd": 0.0374,
+          "ci_low": 0.0826,
+          "ci_high": 0.106,
+          "err_rate": 0.29
         }
       },
       "Medio (0.05)": {
@@ -1565,27 +1565,27 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.0954,
-          "sd": 0.0387,
-          "ci_low": 0.0836,
-          "ci_high": 0.1077,
-          "err_rate": 0.2975
+          "mean": 0.0872,
+          "sd": 0.0386,
+          "ci_low": 0.0752,
+          "ci_high": 0.0996,
+          "err_rate": 0.2945
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.0571,
-          "sd": 0.0458,
-          "ci_low": 0.0429,
-          "ci_high": 0.0707,
-          "err_rate": 0.2865
+          "mean": 0.0478,
+          "sd": 0.0455,
+          "ci_low": 0.034,
+          "ci_high": 0.0621,
+          "err_rate": 0.288
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.0954,
-          "sd": 0.0387,
-          "ci_low": 0.0836,
-          "ci_high": 0.1077,
-          "err_rate": 0.2975
+          "mean": 0.0926,
+          "sd": 0.0377,
+          "ci_low": 0.0812,
+          "ci_high": 0.1046,
+          "err_rate": 0.293
         }
       },
       "Vulnerable (0.11)": {
@@ -1599,26 +1599,26 @@
         },
         "Baseline_S12_D2_L2_Opt": {
           "n": 40,
-          "mean": 0.0876,
-          "sd": 0.0377,
-          "ci_low": 0.0763,
-          "ci_high": 0.0998,
-          "err_rate": 0.324
+          "mean": 0.0784,
+          "sd": 0.0385,
+          "ci_low": 0.0668,
+          "ci_high": 0.0909,
+          "err_rate": 0.3205
         },
         "Final_S14_SinOraculo": {
           "n": 40,
-          "mean": 0.0465,
-          "sd": 0.0465,
-          "ci_low": 0.0323,
-          "ci_high": 0.0606,
-          "err_rate": 0.312
+          "mean": 0.041,
+          "sd": 0.0482,
+          "ci_low": 0.0262,
+          "ci_high": 0.0556,
+          "err_rate": 0.3175
         },
         "Final_S14_ConOraculo": {
           "n": 40,
-          "mean": 0.0876,
-          "sd": 0.0377,
-          "ci_low": 0.0763,
-          "ci_high": 0.0998,
+          "mean": 0.0827,
+          "sd": 0.0392,
+          "ci_low": 0.071,
+          "ci_high": 0.0952,
           "err_rate": 0.324
         }
       }

@@ -102,3 +102,16 @@ Para garantizar una congruencia directa entre la evaluación *in silico* y el de
 | **`675`** | **`337`** | **`22`** | **`100.0 %`** | **`99.9 %`** | **Población institucional completa (censo escolar)** |
 
 ![Puente Fase A N=675 a Fase B](../figures/semana14/fig_S14_05_puente_simulacion_aula_675.png)
+
+---
+
+## 6. Referencias pedagógicas y metodológicas (APA 7)
+
+- Ebbinghaus, H. (1885). *Über das Gedächtnis: Untersuchungen zur experimentellen Psychologie* [Sobre la memoria: investigaciones de psicología experimental]. Duncker & Humblot.
+- Gough, P. B., & Tunmer, W. E. (1986). Decoding, reading, and reading disability. *Remedial and Special Education*, 7(1), 6–10. https://doi.org/10.1177/074193258600700104
+- Ministerio de Educación del Perú (MINEDU). (2016). *Currículo Nacional de la Educación Básica*. Lima: MINEDU.
+- OECD. (2023). *PISA 2022 Results (Volume I): The State of Learning and Equity in Education*. OECD Publishing. https://doi.org/10.1787/53f23881-en
+- Perfetti, C. A. (2007). Reading ability: Lexical quality to comprehension. *Scientific Studies of Reading*, 11(4), 357–383. https://doi.org/10.1080/10888430701530730
+- Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. *Cognitive Science*, 12(2), 257–285. https://doi.org/10.1207/s15516709cog1202_4
+- Vygotsky, L. S. (1978). *Mind in society: The development of higher psychological processes*. Harvard University Press.
+- Wieringa, R. J. (2014). *Design science methodology for information systems and software engineering*. Springer. https://doi.org/10.1007/978-3-662-43839-8
