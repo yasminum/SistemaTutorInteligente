@@ -249,7 +249,7 @@ VC2 & Perfil basal y fatiga & Heterogeneidad en 7 rasgos pedagógicos ($\theta_{
 
 \medskip\noindent\textbf{Procedimiento y evaluación.} Se aplicó estrictamente la regla de dividir primero y transformar después. Sobre \texttt{FS0} (13 columnas) se contrastaron \texttt{FS2}, \texttt{FS1}, \texttt{Poly2\_NoZPD} y \texttt{D2} (7 columnas limpias, $\mathrm{VIF}_{\max}=2.125$). Posteriormente se ejecutaron la regularización $L_2$ en $W$, la ablación de recompensa, la mitigación post-proceso S13 con escudo CMDP, la transferencia congelada al simulador externo BKT (Corbett \& Anderson, 1994), el \emph{slicing} univariado por terciles y \emph{ceteris paribus} en 5 folds, y el perfilado operativo en CPU ($p_{50}/p_{95}/p_{99}$, micro-batching, memoria RAM pico y carga hasta 675 alumnos frente al $\mathrm{SLO}<150\,$ms). Los contrastes emplearon permutación de signos con corrección de Holm (1979), bootstrap percentil 95 \% y $d_z$ (Cohen, 1988), complementados por un guion de prueba guiada de 20 minutos con tres docentes de Comunicación.
 
-\medskip\noindent\textbf{Validez y reproducibilidad.} Todo resultado es regenerable desde el commit \texttt{65be674} (rama \texttt{feat/semana14-resultados-finales-y-tarjetas}) mediante \texttt{python -m unittest discover -s tests -v} y \texttt{python -m src.semana14}. Las siete pruebas automatizadas vigentes (\texttt{7/7 PASS} en $0.16\,$s) verifican \texttt{L1--L5} anti-fuga, integridad SHA-256, esquema y signos de \texttt{policy\_s12\_frozen.json}, estabilidad del filtro Bayesiano, presencia de \texttt{app/tutor\_lector\_pe.html} y cumplimiento del SLO. El Anexo 2.A documenta la errata formalizada sobre cifras retiradas de un avance temprano.
+\medskip\noindent\textbf{Validez y reproducibilidad.} Todo resultado es regenerable desde el commit \texttt{65be674} (rama \texttt{feat/semana14-resultados-finales-y-tarjetas}) mediante \texttt{python -m unittest discover -s tests -v} y \texttt{python -m src.semana14}. Las siete pruebas automatizadas vigentes (\texttt{7/7 PASS} en $0.16\,$s) verifican \texttt{L1--L5} anti-fuga, integridad SHA-256, esquema y signos de \texttt{policy\_s12\_frozen.json}, estabilidad del filtro Bayesiano, presencia de \texttt{app/tutor\_lector\_pe.html} y cumplimiento del SLO. El Anexo 7 documenta la errata formalizada sobre cifras retiradas de un avance temprano.
 
 % ============================================================================
 % CAPITULO II. MARCO TEORICO
@@ -620,6 +620,8 @@ Zhou, X., Zhang, Z., Xie, X., \& Zhang, J. (2025). Deep learning based knowledge
 % ANEXOS
 % ============================================================================
 \markboth{ANEXOS}{ANEXOS}
+\setcounter{table}{0}\renewcommand{\thetable}{A.\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{A.\arabic{figure}}
 \begin{landscape}
 \chapter*{ANEXOS}
 \addcontentsline{toc}{chapter}{ANEXOS}
@@ -673,15 +675,194 @@ Brecha de adecuación pedagógica en comprensión lectora (literal, inferencial 
 \end{landscape}
 \markboth{ANEXOS}{ANEXOS}
 
-\section*{Anexo 2. Evidencia complementaria}
-\addcontentsline{toc}{section}{Anexo 2. Evidencia complementaria}
+\section*{Anexo 2. Diccionario completo de variables y controles anti-fuga (7/7 PASS)}
+\addcontentsline{toc}{section}{Anexo 2. Diccionario completo de variables y controles anti-fuga}
+La Tabla~\ref{tab:anexo2_vars} documenta la auditoría íntegra de las 17 variables iniciales (\texttt{FS0} y \texttt{FS1}) hasta el vector depurado \texttt{D2} (7 variables limpias, $\mathrm{VIF}_{\max} = 2.125$), indicando el criterio estadístico de conservación o poda.
 
-\noindent\textbf{2.A. Trazabilidad del repositorio, huellas SHA-256 y errata formalizada.}
 \begin{table}[H]
 \centering
+\caption{Auditoría completa del espacio de representación (\texttt{FS0}/\texttt{FS1} $\to$ \texttt{D2}).}
+\label{tab:anexo2_vars}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Variable} & \textbf{Grupo} & \textbf{Decisión (\texttt{D2})} & \textbf{Criterio técnico y evidencia verificada} \\
+\midrule
+$\hat{\theta}_1, \hat{\theta}_2, \hat{\theta}_3$ & Estado (3) & \textbf{Conservadas} & Dominio estimado por competencia (literal, inferencial, crítica) vía filtro Bayesiano IRT-3PL sin leer $\theta^*$. \\
+\texttt{u\_progress} ($t/50$) & Estado (1) & \textbf{Conservada} & Progreso normalizado dentro del horizonte $H = 50$ pasos; captura dinámica temporal de la sesión. \\
+\texttt{b\_prev\_raw} ($b_{t-1}$) & Estado (1) & \textbf{Conservada} & Dificultad base del ítem previo; regula la continuidad pedagógica y evita saltos bruscos de nivel. \\
+5 columnas constantes & Estado (5) & Podadas & Varianza nula ($\mathrm{DE} = 0$) en el estado crudo de \texttt{FS0}; solo añadían parámetros inútiles a $W$. \\
+3 columnas ruidosas & Estado (3) & Podadas & Ruido uniforme $U(0.05, 0.15)$ sin señal causal; inflaban la varianza entre folds. \\
+\texttt{abs\_gap} ($|\hat{\theta}_k - b_j^{\mathrm{adj}}|$) & Acción (1) & \textbf{Conservada} & Puesto \#2 en $\Delta\mathrm{AUC}$ ($+0.0140$); peso congelado $w_a[\texttt{abs\_gap}] = -1.5728$ (penaliza desajuste). \\
+\texttt{zpd\_hit} ($\mathbf{1}[|\hat{\theta}_k-b_j^{\mathrm{adj}}|<0.5]$) & Acción (1) & \textbf{Conservada} & Puesto \#1 en $\Delta\mathrm{AUC}$ ($+0.0959$); peso congelado $w_a[\texttt{zpd\_hit}] = +1.0297$; $\mathrm{VIF}_{\max}=2.125$. \\
+\texttt{p\_hat}, \texttt{zpd\_prox} & Acción (2) & Podadas & Redundancia colineal con \texttt{abs\_gap}/\texttt{zpd\_hit} ($\mathrm{VIF}=3.96$ en \texttt{FS1}); su retiro elevó $\LGsim$ en $+0.0080$ ($p_{\mathrm{Holm}}=0.00229$). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Suite automatizada de integridad (\texttt{7/7 PASS} en $0.16\,$s).} Las suites \nolinkurl{tests/test_leakage_checks.py} y \nolinkurl{tests/test_s14_deployment_checks.py} verifican de forma determinista: \texttt{L1} (partición disjunta por \texttt{student\_id} en los 5 folds y en las 30 particiones vírgenes), \texttt{L2} (invariancia causal sin lectura de pasos futuros), \texttt{L3} (exclusión estricta de $\theta^*$ en la versión desplegable), \texttt{L4} (ajuste del escalador solo en entrenamiento), \texttt{L5} (congelamiento de pesos durante evaluación), huella SHA-256 de \nolinkurl{data/item_bank.csv}, esquema y signos de \nolinkurl{policy_s12_frozen.json}, acotación numérica del filtro Bayesiano, disponibilidad de \nolinkurl{app/tutor_lector_pe.html} y cumplimiento del $\mathrm{SLO} < 150\,$ms.
+
+\clearpage
+\section*{Anexo 3. Diagnóstico DRL y arquitectura neuronal modular}
+\addcontentsline{toc}{section}{Anexo 3. Diagnóstico DRL y arquitectura neuronal modular}
+Este anexo presenta el diagnóstico interno del agente de aprendizaje por refuerzo profundo (superficie de decisión, dinámica de optimización, calibración del estimador sin oráculo, seguridad CMDP y contrato arquitectónico hacia redes neuronales en la Fase B), regenerado íntegramente desde el código congelado (\nolinkurl{src/agent_ppo_linear.py}, \nolinkurl{src/semana12.py}, \nolinkurl{src/semana13.py}).
+
+\begin{table}[H]
+\centering
+\caption{Especificación de hiperparámetros de Fase A (\texttt{v1.4-final}) y contrato de extensión neuronal de Fase B.}
+\label{tab:anexo3_hparams}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Componente} & \textbf{Fase A congelada (\texttt{v1.4-final})} & \textbf{Extensión neuronal objetivo (Fase B)} \\
+\midrule
+Estimador cognitivo & Filtro Bayesiano IRT-3PL por información de Fisher; pretest causal 9 ítems ($b\in\{0.20,0.50,0.80\}$, $a=1.7$); $\sigma_0^2=0.10$, $\sigma_{\min}^2=0.008$. & \textbf{MSKT} (atención dispersa multiescala sobre secuencias temporales reales) + \textbf{NeuralCD} (capas monótonas con pesos positivos sobre matriz Q). \\
+Política DRL & \texttt{LinearPPO} softmax sobre 90 acciones ($W_{90\times 6}$, $w_a\in\mathbb{R}^2$: 542 parámetros); Adam ($\mathrm{lr}_\pi=0.03$, $\mathrm{lr}_v=0.01$); $\epsilon=0.20$, $\gamma=0.99$, $\lambda_{\mathrm{GAE}}=0.95$. & \textbf{Dyna-PPO} con modelo de mundo calibrado en bitácoras reales de aula y política MLP de dos capas, contrastada contra la cota \texttt{v1.4-final}. \\
+Regularización y control & Decaimiento $L_2$ en $W$ ($0.90$ con $\theta^*$; $0.85$ sin $\theta^*$); entropía $c_{\mathrm{ent}}=0.005$; 4 épocas, minibatch 128; 1\,500 episodios/corrida. & Dropout, regularización $L_2$, parada temprana por \texttt{GroupKFold} de estudiantes y las mismas pruebas \texttt{L1--L5}. \\
+Seguridad pedagógica & Mitigación post-proceso S13 para tercil alto + escudo CMDP (baja a nivel básico si $\text{racha errores} \ge 4$) + control de no-repetición en interfaz web. & Mismo escudo CMDP duro sobre las decisiones del agente neuronal, garantizando $\mathrm{SLO} < 150\,$ms en CPU escolar. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_A3_01_politica_zpd_heatmap.png}
+\caption{Superficie de decisión $\pi(a \mid \hat{\theta}_t)$ de la política congelada sin oráculo. La masa de probabilidad se concentra a lo largo de la banda ZPD ($83.9\,$\% en media frente a $46.3\,$\% del currículo fijo BAU).}
+\label{fig:a3_01}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_A3_02_dinamica_entrenamiento_ppo.png}
+\caption{Dinámica de entrenamiento PPO-clip (fold 0, semilla 0): convergencia de ganancia LG (Panel A), decaimiento controlado de entropía sin colapso ($H(\pi)=2.81\,$nats; Panel B) y acotación de $\|W\|_F$ por regularización $L_2$ ($21.70$ en \texttt{D2\_base} frente a $2.91$ sin oráculo; Panel C).}
+\label{fig:a3_02}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_A3_03_calibracion_estimador_bayesiano.png}
+\caption{Convergencia del estimador Bayesiano IRT-3PL sin oráculo sobre 60 estudiantes virtuales: descenso del MAE de $0.163$ ($t=0$) a $0.131$ ($t=50$) por competencia (Panel A) y calibración final frente a $\bar{\theta}^*_{50}$ ($r = 0.709$; Panel B).}
+\label{fig:a3_03}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_A3_04_arquitectura_modular_drl_neural.png}
+\caption{Arquitectura modular del STIA: flujo congelado de Fase A en CPU local (542 parámetros, $p_{95}=0.142\,$ms) e interfaces enchufables ($\hat{\theta}_t$ y $\pi(a \mid s)$) para la extensión neuronal MSKT, NeuralCD y Dyna-PPO en la Fase B.}
+\label{fig:a3_04}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_A3_05_uso_acciones_y_escudo_cmdp.png}
+\caption{Diagnóstico de selección y seguridad CMDP (120 episodios): concentración de la política \emph{greedy} en 9 textos de máxima señal ($H=1.39\,$nats, motivando la regla de no-repetición en la app escolar; Panel A) y contención de fatiga final ($0.216$ frente a $0.229$ en BAU) con activación media del escudo en $1.67\,$\% de los pasos (Panel B).}
+\label{fig:a3_05}
+\end{figure}
+
+\clearpage
+\section*{Anexo 4. Instrumentos pedagógicos del Corpus Lector PE}
+\addcontentsline{toc}{section}{Anexo 4. Instrumentos pedagógicos del Corpus Lector PE}
+Para la Fase B escolar se estructura un banco equilibrado de 30 fragmentos de narrativa y tradición literaria peruana (5 textos por autor, 10 ítems de opción múltiple con cuatro alternativas por texto $= 300$ ítems totales), alineado a las tres capacidades lectoras del CNEB (MINEDU, 2016): comprensión literal (40\,\%, 120 ítems), inferencial (30\,\%, 90 ítems) y crítica (30\,\%, 90 ítems).
+
+\begin{table}[H]
+\centering
+\caption{Estructura editorial y cuotas psicométricas del Corpus Lector PE (30 textos, 300 ítems).}
+\label{tab:anexo4_corpus}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}cccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Autor peruano} & \textbf{Textos} & \textbf{Literal} & \textbf{Inferenc.} & \textbf{Crítica} & \textbf{Obras representativas y focos lectores} \\
+\midrule
+Abraham Valdelomar & 5 & 20 & 15 & 15 & \emph{El Caballero Carmelo}, \emph{El vuelo de los cóndores}; secuencia narrativa y valoración ética. \\
+Julio Ramón Ribeyro & 5 & 20 & 15 & 15 & \emph{Los gallinazos sin plumas}, \emph{Alienación}; inferencia de causas sociales y postura crítica. \\
+César Vallejo & 5 & 20 & 15 & 15 & \emph{Paco Yunque}, prosas escolares; análisis de relaciones de poder y sentido implícito. \\
+José María Arguedas & 5 & 20 & 15 & 15 & \emph{Warma Kuyay}, \emph{El sueño del pongo}; identidad cultural, léxico andino y perspectiva. \\
+Ciro Alegría & 5 & 20 & 15 & 15 & Fragmentos de \emph{Los perros hambrientos} y \emph{El mundo es ancho y ajeno}; conflicto y contexto. \\
+Ricardo Palma & 5 & 20 & 15 & 15 & \emph{Tradiciones peruanas} seleccionadas; ironía histórica, vocabulario y juicio argumentado. \\
+\midrule
+\textbf{Total Corpus PE} & \textbf{30} & \textbf{120 (40\,\%)} & \textbf{90 (30\,\%)} & \textbf{90 (30\,\%)} & \textbf{300 ítems (niveles Básico, Intermedio y Avanzado, incluyendo $b \ge 0.85$).} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Protocolo de validación psicométrica (tres filtros previos al aula).} (1) \emph{Ficha técnica por texto e ítem:} registra longitud en palabras, complejidad léxica, competencia objetivo en matriz Q, clave y justificación de distractores. (2) \emph{Juicio de expertos:} cinco docentes especialistas en Comunicación de educación secundaria califican pertinencia, claridad y nivel cognitivo (escala 1--4), exigiendo coeficiente $V$ de Aiken $\ge 0.80$ y concordancia interjueces $\kappa$ de Fleiss $\ge 0.75$ (Fleiss, 1971). (3) \emph{Pilotaje empírico:} aplicación en un aula piloto no incluida en la muestra principal para calibrar parámetros IRT ($a_j, b_j$) y verificar confiabilidad $\text{KR-20} \ge 0.70$ (Kuder \& Richardson, 1937).
+
+\section*{Anexo 5. Protocolo ético y formatos legales (Fase B — Ley N.\textsuperscript{o} 29733)}
+\addcontentsline{toc}{section}{Anexo 5. Protocolo ético y formatos legales}
+En cumplimiento de la Ley N.\textsuperscript{o} 29733 (Ley de Protección de Datos Personales del Perú) y la Declaración de Helsinki (Asociación Médica Mundial, 2013), toda interacción escolar con menores de edad (14--15 años) exige tres salvaguardas:
+
+\begin{enumerate}
+  \item \textbf{Formato de Consentimiento Informado Parental (resumen operativo):} documento impreso y firmado por el padre, madre o apoderado legal antes del pretest, que detalla: (a) objetivo académico de la tesis en la FIIS--UNI; (b) carácter estrictamente formativo de las ocho sesiones de lectura (sin impacto sobre las calificaciones bimestrales); (c) ausencia de recolección de nombres, DNI o datos sensibles dentro de la plataforma web; (d) derecho de retiro voluntario en cualquier momento sin penalidad; y (e) canales de contacto de los investigadores y de la institución educativa.
+  \item \textbf{Formato de Asentimiento Informado del Estudiante:} presentado tanto en hoja impresa como en la pantalla inicial del aplicativo web (\url{https://tutor-lector-pe.vercel.app}), donde el escolar confirma en lenguaje claro que comprende el propósito del estudio y acepta participar con su código anónimo asignado (\texttt{EST-3A-XXX}).
+  \item \textbf{Protocolo técnico de seudonimización:} se prohíbe aplicar \emph{hashing} directo sobre el DNI o nombres (por riesgo de reidentificación por diccionario). El docente asigna códigos aleatorios opacos generados criptográficamente; la tabla única de correspondencias reside exclusivamente en un archivo cifrado AES-256 fuera de línea bajo custodia institucional y se destruye al concluir el análisis ANCOVA.
+\end{enumerate}
+
+\clearpage
+\section*{Anexo 6. Cronograma integral de 24 semanas, presupuesto y evidencia del prototipo}
+\addcontentsline{toc}{section}{Anexo 6. Cronograma integral de 24 semanas, presupuesto y prototipo}
+\begin{table}[H]
+\centering
+\caption{Cronograma maestro de 24 semanas (Fase A ejecutada al corte y Fase B planificada).}
+\label{tab:anexo6_gantt}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Semanas} & \textbf{Actividad / Hito} & \textbf{Responsable} & \textbf{Estado} & \textbf{Producto verificable} \\
+\midrule
+Sem.\ 1--4 & Diagnóstico, simulador IRT-3PL y EDA del banco & Amit / Yasmin & Ejecutado & \nolinkurl{src/simulator.py}, \nolinkurl{01_EDA.ipynb} (\texttt{723cbf8}) \\
+Sem.\ 5--6 & Ingeniería ZPD, controles \texttt{L1--L5} y poda a \texttt{D2} & Amit / Yasmin & Ejecutado & \nolinkurl{src/feature_engineering.py} (\texttt{b8795ab}) \\
+Sem.\ 7--10 & Saneamiento, errata, confirmatoria $n=30$ vírgenes & Amit / Yasmin & Ejecutado & \nolinkurl{runs_virgen.json} (\texttt{23e22d8}) \\
+Sem.\ 11--12 & Regularización $L_2$, Bayes IRT pretest 9, BKT y \texttt{Poly2} & Amit / Yasmin & Ejecutado & \nolinkurl{policy_s12_frozen.json} (\texttt{88d2bb7}) \\
+Sem.\ 13--14 & Ablación, slicing $N=675$, SLO, tarjetas, app web y borrador v1 & Amit / Yasmin & Ejecutado & \nolinkurl{runs_semana14.json} (\texttt{65be674}), web en vivo y borrador UNI \\
+Sem.\ 14 (cierre) & Aprobación formal del Plan de Tesis y validación docente & Yasmin / Asesora & En gestión & Constancia firmada (Criterio 7) y actas de 3 docentes \\
+Sem.\ 15--16 & Calibración Corpus PE (juicio de expertos y pilotaje) y defensa v2 & Yasmin / Amit & Planificado & Matriz Q validada ($V\ge 0.80$, $\kappa\ge 0.75$) y tag \texttt{v1.0-thesis-final} \\
+Sem.\ 17--20 & Cuasiexperimento escolar Fase B ($n=120$--$180$, 4--6 aulas) & Amit / Yasmin & Planificado & Pretest, 8 sesiones STIA vs.\ control, postest y retención \\
+Sem.\ 21--24 & ANCOVA mixto, extensión MSKT/NeuralCD/Dyna-PPO y defensa final & Amit / Yasmin & Planificado & Tesis final defendida, código abierto y artículo científico \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Presupuesto consolidado de ejecución (autofinanciado por el Grupo 2).}
+\label{tab:anexo6_presup}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.8cm}r>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Rubro} & \textbf{Monto (S/)} & \textbf{Detalle y fuente de financiamiento} \\
+\midrule
+Infraestructura de cómputo y nube (Fase A y app) & 0.00 & Ejecución en CPU local (sin GPU) + despliegue estático gratuito en Vercel y GitHub. \\
+Impresión de consentimientos, asentimientos y fichas & 180.00 & 180 juegos de consentimiento parental, asentimiento y actas de juicio de expertos. \\
+Movilidad y logística de visitas a institución educativa & 210.00 & Coordinación directiva, pilotaje psicométrico y aplicación presencial (4 semanas). \\
+Útiles, respaldo cifrado y contingencia operativa & 100.00 & Unidad cifrada AES-256 para custodia de correspondencias e imprevistos menores. \\
+\midrule
+\textbf{Total general (autofinanciado)} & \textbf{490.00} & \textbf{Cubierto íntegramente por los tesistas (costo cero para la institución educativa).} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Evidencia operativa del prototipo web.} La interfaz desplegada públicamente en \url{https://tutor-lector-pe.vercel.app} (\nolinkurl{app/tutor_lector_pe.html}) ejecuta localmente en el navegador el filtro Bayesiano IRT-3PL, los pesos congelados ($w_a = [-1.5728, +1.0297]$), la mitigación de techo, el escudo CMDP y la regla de no-repetición de textos, incorporando asentimiento inicial, diseño visual para adolescentes de tercer grado de secundaria, modo claro/oscuro, panel \emph{Modo Investigador} en tiempo real y exportación JSON/CSV para el análisis ANCOVA.
+
+\clearpage
+\section*{Anexo 7. Trazabilidad, reproducibilidad, tarjetas y errata formalizada}
+\addcontentsline{toc}{section}{Anexo 7. Trazabilidad, reproducibilidad, tarjetas y errata}
+\begin{table}[H]
+\centering
+\caption{Historial versionado de ramas y commits auditables en GitHub (\texttt{yasminum/SistemaTutorInteligente}).}
+\label{tab:anexo7_git}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.14}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Etapa} & \textbf{Rama en GitHub} & \textbf{Commit} & \textbf{Entregable verificable} \\
@@ -694,19 +875,25 @@ Sem.\ 11 --- Mejora & \nolinkurl{feat/semana11-model-improvement-and-robustness}
 Sem.\ 12 --- Sprint 4 & \nolinkurl{feat/semana12-final-sprint} & \texttt{88d2bb7} & Confirmatoria $n=30$ ($+0.0493$ / $+0.0377$), \texttt{Poly2} y matriz \\
 Sem.\ 13 --- Consolid. & \nolinkurl{feat/semana13-sprint4-consolidacion} & \texttt{78784ad} & Ablación recompensa ($-0.0756$), 5-slice y mitigación ($+0.0413$) \\
 Sem.\ 14 --- Cierre & \nolinkurl{feat/semana14-resultados-finales-y-tarjetas} & \texttt{65be674} & Slicing $N=675$ ($3\,375$ ep.), puente ANCOVA, SLO 675, tarjetas y web \\
+Sem.\ 15 --- Tesis v1 & \nolinkurl{feat/semana15-borrador-tesis-v1} & Vigente & Borrador UNI (\texttt{.docx}/\texttt{.pdf}), 5 figuras DRL, Anexos 1--8 y defensa \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
 \noindent\emph{Huella SHA-256 de \texttt{data/item\_bank.csv}:}\\
-{\footnotesize\texttt{07ed76f0bee0a21da9e7b820b4990dda1e8024695353c9308672b961b48d4706}}.\\
-\emph{Errata formal:} las cifras tempranas de un borrador previo ($0.50$--$0.53$) fueron retiradas al no regenerarse desde código versionado y superar el techo físico ($0.3255$); toda cifra aquí reportada se reproduce con \texttt{python -m unittest discover -s tests -v} y \texttt{python -m src.semana14}.
+{\footnotesize\texttt{07ed76f0bee0a21da9e7b820b4990dda1e8024695353c9308672b961b48d4706}}.
 
-\medskip\noindent\textbf{2.B. Diccionario de variables y controles automatizados (7/7 PASS).} El vector \texttt{D2} conserva cinco estados limpios ($\hat{\theta}_1,\hat{\theta}_2,\hat{\theta}_3,t/50,b_{t-1}$) y dos rasgos relacionales (\texttt{abs\_gap}, \texttt{zpd\_hit}; $\mathrm{VIF}_{\max}=2.125$), descartando ocho columnas constantes/ruidosas y dos colineales. Las suites \texttt{tests/test\_leakage\_checks.py} y \texttt{tests/test\_s14\_deployment\_checks.py} aprueban \texttt{7/7} controles en $0.16\,$s (\texttt{L1--L5}, SHA-256, esquema de \texttt{policy\_s12\_frozen.json}, estabilidad Bayesiana, disponibilidad de \texttt{app/tutor\_lector\_pe.html} y SLO $<150\,$ms).
+\medskip\noindent\textbf{Comandos de verificación independiente.} Desde la rama \nolinkurl{feat/semana14-resultados-finales-y-tarjetas} (\texttt{commit 65be674}), cualquier revisor reproduce todas las pruebas y figuras ejecutando: \texttt{python -m unittest discover -s tests -v} (\texttt{7/7 PASS} en $0.16\,$s) y \texttt{python -m src.semana14}.
 
-\medskip\noindent\textbf{2.C. Síntesis de Model Card y Data Card (\texttt{v1.4-final}).} Versionadas íntegras en \texttt{docs/MODEL\_CARD.md} y \texttt{docs/DATA\_CARD.md}. Uso previsto: práctica lectora escolar supervisada por docente; fuera de alcance: calificación sumativa automática o diagnóstico clínico. Sesgos acotados: olvido $\delta$, efecto techo en $\bar{\theta}_0 > 0.58$ y errores en baja lectura crítica. Privacidad: códigos anónimos aleatorios y tabla AES-256 conforme a la Ley N.\textsuperscript{o} 29733.
+\medskip\noindent\textbf{Síntesis de Model Card y Data Card (\texttt{v1.4-final}).} Versionadas íntegras en \nolinkurl{docs/MODEL_CARD.md} y \nolinkurl{docs/DATA_CARD.md}. Uso previsto: práctica lectora escolar supervisada por docente; fuera de alcance: calificación sumativa automática o diagnóstico clínico. Sesgos acotados: sensibilidad al olvido $\delta$, efecto techo en $\bar{\theta}_0 > 0.58$ y mayor concentración de errores en baja lectura crítica. Privacidad: cero PII y tabla AES-256 conforme a la Ley N.\textsuperscript{o} 29733.
 
-\medskip\noindent\textbf{2.D. Protocolo Fase B y prototipo en vivo.} Interfaz desplegada en \url{https://tutor-lector-pe.vercel.app} (\texttt{app/tutor\_lector\_pe.html}, modo \emph{offline}, lectura nocturna, Modo Investigador y exportación CSV/JSON). Intervención de cuatro semanas (dos sesiones/semana de 30--40 min), pretest, postest y análisis ANCOVA ajustado por pretest y aula, con institución educativa alterna como plan de contingencia.
+\medskip\noindent\textbf{Errata metodológica formalizada.} Las cifras tempranas reportadas en un borrador exploratorio previo ($0.50$--$0.53$) fueron retiradas proactivamente al verificarse que no se regeneraban desde el código versionado y excedían el techo físico teórico del simulador en $T = 50$ pasos ($\mathrm{LG}_{\mathrm{sim},\max} = 0.3255$). En consecuencia, la hipótesis general fue enmendada al criterio relativo ($\ge 40\,$\% del oráculo ZPD en 30 particiones vírgenes) y toda cifra reportada en la presente tesis proviene exclusivamente de corridas auditables y reproducibles.
 
-\medskip\noindent\textbf{2.E. Constancia de aprobación del Plan de Tesis (Criterio 7).} Espacio reservado para adjuntar la evidencia formal de aprobación del Plan de Tesis suscrita por la Asesora y la Unidad de Posgrado de la FIIS--UNI.
+\section*{Anexo 8. Constancias institucionales}
+\addcontentsline{toc}{section}{Anexo 8. Constancias institucionales}
+\begin{enumerate}
+  \item \textbf{Constancia formal de aprobación del Plan de Tesis (Criterio 7):} espacio reservado para adjuntar la resolución o constancia suscrita por la Asesora y la Unidad de Posgrado de la Facultad de Ingeniería Industrial y de Sistemas de la Universidad Nacional de Ingeniería.
+  \item \textbf{Carta de autorización de la institución educativa (Fase B):} espacio reservado para adjuntar la autorización oficial de dirección del colegio participante (y carta de institución alterna de contingencia) previa al inicio del pretest escolar.
+\end{enumerate}
 
 \end{document}
