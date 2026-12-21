@@ -641,7 +641,7 @@
       <div class="form-grid">
         <div class="field">
           <label for="studentCode">Código anónimo del estudiante (sin nombres reales)</label>
-          <input id="studentCode" type="text" value="PIL-01" placeholder="Ej. PIL-01 a PIL-06" />
+          <input id="studentCode" type="text" value="" placeholder="Escribe tu código (ej. PIL-01)" autocomplete="off" />
         </div>
         <div class="field">
           <label for="sectionSelect">Grupo de estudio</label>
@@ -1408,12 +1408,44 @@ function refreshWelcomePilotBox() {
   }
 }
 
+function initFromURLParams() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const codeParam = (params.get("code") || "").trim().toUpperCase();
+    const groupParam = (params.get("group") || "").trim().toUpperCase();
+    const codeInput = document.getElementById("studentCode");
+    const groupSelect = document.getElementById("sectionSelect");
+    if (codeParam && codeInput) {
+      codeInput.value = codeParam;
+    }
+    if (groupParam && groupSelect) {
+      const valid = Array.from(groupSelect.options).some(o => o.value === groupParam);
+      if (valid) groupSelect.value = groupParam;
+    }
+  } catch (e) {}
+}
+
 function startPretest() {
   if (!document.getElementById("assentCheck").checked) {
     alert("Por favor confirma el asentimiento informado para iniciar la sesión.");
     return;
   }
-  state.studentCode = document.getElementById("studentCode").value.trim() || "PIL-ANON";
+  const codeInput = document.getElementById("studentCode");
+  const codeVal = (codeInput.value || "").trim().toUpperCase();
+  if (!codeVal) {
+    alert("Por favor escribe tu código anónimo asignado (ej. PIL-01) antes de comenzar.");
+    codeInput.focus();
+    return;
+  }
+  const existing = getSavedPilotSessions();
+  if (existing.some(s => (s.studentCode || "").toUpperCase() === codeVal)) {
+    if (!confirm(`El código ${codeVal} ya tiene una sesión guardada en este navegador. ¿Seguro que deseas registrar otra sesión con el mismo código?`)) {
+      codeInput.focus();
+      return;
+    }
+  }
+  codeInput.value = codeVal;
+  state.studentCode = codeVal;
   state.section = document.getElementById("sectionSelect").value;
   state.phase = "pretest";
   state.pretestIdx = 0;
@@ -1812,6 +1844,7 @@ function exportJSON() {
   }, null, 2), `sesion_${state.studentCode}.json`, "application/json");
 }
 
+initFromURLParams();
 refreshWelcomePilotBox();
 </script>
 </body>
