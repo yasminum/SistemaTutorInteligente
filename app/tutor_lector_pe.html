@@ -613,6 +613,7 @@
   </div>
   <div class="header-controls">
     <span class="pill-streak" id="streakPill" title="Racha de aciertos y puntos de lectura">🔥 Racha: 0 · ⚡ 0 pts</span>
+    <span class="pill-status" id="timerPill" title="Tiempo transcurrido de la sesión">⏱ 00:00</span>
     <span class="pill-status" id="stagePill">Inicio de sesión</span>
     <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" title="Cambiar entre modo claro y lectura nocturna">🌙 Oscuro</button>
     <button class="toggle-btn" id="researcherToggle" onclick="toggleResearcher()">Modo Investigador (PPO + IRT)</button>
@@ -639,14 +640,16 @@
 
       <div class="form-grid">
         <div class="field">
-          <label for="studentCode">Código anónimo del estudiante</label>
-          <input id="studentCode" type="text" value="EST-3A-014" placeholder="Ej. EST-3A-014" />
+          <label for="studentCode">Código anónimo del estudiante (sin nombres reales)</label>
+          <input id="studentCode" type="text" value="PIL-01" placeholder="Ej. PIL-01 a PIL-06" />
         </div>
         <div class="field">
-          <label for="sectionSelect">Sección / Grupo de estudio</label>
+          <label for="sectionSelect">Grupo de estudio</label>
           <select id="sectionSelect">
-            <option value="3A-EXP">3.° A — Grupo Experimental (Tutor Adaptativo STIA)</option>
-            <option value="3B-EXP">3.° B — Grupo Experimental (Tutor Adaptativo STIA)</option>
+            <option value="PILOTO-EXP">Piloto — Grupo Experimental (Tutor Adaptativo STIA)</option>
+            <option value="PILOTO-CTRL">Piloto — Grupo Control (Secuencia Fija BAU)</option>
+            <option value="3A-EXP">3.° A — Grupo Experimental (STIA)</option>
+            <option value="3B-CTRL">3.° B — Grupo Control (Secuencia Fija BAU)</option>
           </select>
         </div>
       </div>
@@ -656,6 +659,14 @@
         <label for="assentCheck" style="cursor: pointer;">
           <strong>Asentimiento informado:</strong> Entiendo que esta actividad forma parte de un estudio educativo de la UNI sobre comprensión lectora. Mis respuestas se guardan solo con mi código anónimo y no afectan mi nota bimestral.
         </label>
+      </div>
+
+      <div id="welcomePilotBox" class="hidden" style="margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: var(--surface-soft); border: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 13px;">
+        <span id="welcomePilotCount" style="font-weight: 700; color: var(--uni-dark);"></span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn-secondary" style="padding: 7px 12px; font-size: 12.5px;" onclick="exportAllPilotCSV()">Descargar consolidado CSV</button>
+          <button class="btn-secondary" style="padding: 7px 12px; font-size: 12.5px;" onclick="exportAllPilotJSON()">Respaldo JSON total</button>
+        </div>
       </div>
 
       <div class="actions-bar">
@@ -716,10 +727,13 @@
         <table class="mini-table" id="summaryLogTable" style="font-size: 12.5px;"></table>
       </div>
 
+      <div id="summaryPilotSaved" style="margin: 14px 0 6px; padding: 11px 14px; border-radius: 12px; background: var(--teal-soft); border: 1px solid rgba(13, 148, 136, 0.25); font-size: 13px; font-weight: 700; color: var(--teal);"></div>
+
       <div class="actions-bar">
-        <button class="btn-secondary" onclick="exportCSV()">Descargar bitácora CSV (ANCOVA)</button>
-        <button class="btn-secondary" onclick="exportJSON()">Descargar JSON</button>
-        <button class="btn-primary" onclick="location.reload()">Nueva sesión</button>
+        <button class="btn-secondary" onclick="exportCSV()">Descargar CSV de este alumno</button>
+        <button class="btn-secondary" onclick="exportJSON()">Descargar JSON de este alumno</button>
+        <button class="btn-secondary" onclick="exportAllPilotCSV()">Consolidado Piloto CSV (todos)</button>
+        <button class="btn-primary" onclick="location.reload()">Registrar siguiente alumno</button>
       </div>
     </div>
 
@@ -1188,9 +1202,11 @@ const CORPUS_TEXTS = [
 // ============================================================================
 const SESSION_ADAPTIVE_STEPS = 6;
 
+const PILOT_STORAGE_KEY = "stia_piloto_sessions_v1";
+
 const state = {
-  studentCode: "EST-3A-014",
-  section: "3A-EXP",
+  studentCode: "PIL-01",
+  section: "PILOTO-EXP",
   phase: "welcome", // welcome | pretest | adaptive | summary
   pretestIdx: 0,
   adaptiveStep: 0,
@@ -1205,7 +1221,13 @@ const state = {
   currentItem: null,
   currentMeta: null,
   logs: [],
-  researcherMode: false
+  researcherMode: false,
+  sessionStartedAt: null,
+  sessionEndedAt: null,
+  itemShownAt: null,
+  timerInterval: null,
+  totalTimeSec: 0,
+  avgTimeSec: 0
 };
 
 function p3pl(theta_k, a, b) {
@@ -1244,6 +1266,22 @@ function updateBayesianIRT(correct, a, b_adj, k) {
 }
 
 function selectAdaptiveActionPPO() {
+  const isControl = state.section.includes("CTRL");
+  if (isControl) {
+    // Grupo Control (Secuencia Fija BAU): textos en orden fijo y nivel progresivo 0 -> 1 -> 2 sin PPO ni escudo
+    const txt = CORPUS_TEXTS[state.adaptiveStep % CORPUS_TEXTS.length];
+    const lvl = Math.min(2, Math.floor(state.adaptiveStep / 2));
+    const availItems = txt.items.map((it, idx) => ({ ...it, itemIdx: idx }))
+      .filter(it => !state.usedItems.has(`${txt.id}-${it.itemIdx}`));
+    const chosenItem = availItems[0] || { ...txt.items[0], itemIdx: 0 };
+    const b_adj = chosenItem.b + POLICY_S12.level_shift[lvl];
+    const abs_gap = Math.abs(state.theta[chosenItem.skill] - b_adj);
+    const zpd_hit = abs_gap < POLICY_S12.zpd_half_width ? 1.0 : 0.0;
+    const cand = { text: txt, level: lvl, item: chosenItem, abs_gap, zpd_hit, logit: 0.0, shieldActive: false };
+    renderPolicyTable([cand]);
+    return cand;
+  }
+
   const shieldActive = state.streakErrors >= 4;
   if (shieldActive) state.shieldActivations += 1;
 
@@ -1331,15 +1369,63 @@ function renderPolicyTable(topCands) {
   `).join("");
 }
 
+function formatDuration(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const mm = String(Math.floor(s / 60)).padStart(2, "0");
+  const ss = String(s % 60).padStart(2, "0");
+  return `${mm}:${ss}`;
+}
+
+function getSavedPilotSessions() {
+  try {
+    return JSON.parse(localStorage.getItem(PILOT_STORAGE_KEY) || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function savePilotSession(record) {
+  try {
+    const arr = getSavedPilotSessions();
+    arr.push(record);
+    localStorage.setItem(PILOT_STORAGE_KEY, JSON.stringify(arr));
+    return arr.length;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function refreshWelcomePilotBox() {
+  const arr = getSavedPilotSessions();
+  const box = document.getElementById("welcomePilotBox");
+  const lbl = document.getElementById("welcomePilotCount");
+  if (!box || !lbl) return;
+  if (arr.length > 0) {
+    box.classList.remove("hidden");
+    lbl.textContent = `Respaldo local activo: ${arr.length} sesión(es) guardada(s) en este navegador (${arr.map(x => x.studentCode).join(", ")})`;
+  } else {
+    box.classList.add("hidden");
+  }
+}
+
 function startPretest() {
   if (!document.getElementById("assentCheck").checked) {
     alert("Por favor confirma el asentimiento informado para iniciar la sesión.");
     return;
   }
-  state.studentCode = document.getElementById("studentCode").value.trim() || "EST-ANON";
+  state.studentCode = document.getElementById("studentCode").value.trim() || "PIL-ANON";
   state.section = document.getElementById("sectionSelect").value;
   state.phase = "pretest";
   state.pretestIdx = 0;
+  state.sessionStartedAt = Date.now();
+  state.sessionEndedAt = null;
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    const el = document.getElementById("timerPill");
+    if (el && state.sessionStartedAt) {
+      el.textContent = `⏱ ${formatDuration((Date.now() - state.sessionStartedAt) / 1000)}`;
+    }
+  }, 1000);
   document.getElementById("viewWelcome").classList.add("hidden");
   document.getElementById("viewActivity").classList.remove("hidden");
   renderPretestItem();
@@ -1366,6 +1452,7 @@ function renderPretestItem() {
   document.getElementById("scaffoldBox").classList.add("hidden");
 
   renderOptions(item.question, item.options, item.answer);
+  state.itemShownAt = Date.now();
   updateTelemetry();
 }
 
@@ -1386,8 +1473,11 @@ function renderAdaptiveStep() {
   state.lastTextId = chosen.text.id;
   state.usedItems.add(`${chosen.text.id}-${chosen.item.itemIdx}`);
 
-  document.getElementById("stagePill").textContent = `Práctica adaptativa (${state.adaptiveStep + 1}/${SESSION_ADAPTIVE_STEPS})`;
-  document.getElementById("progressLabel").textContent = "Etapa 2 · Secuenciación Adaptativa PPO (Corpus Lector PE)";
+  const isCtrl = state.section.includes("CTRL");
+  document.getElementById("stagePill").textContent = `${isCtrl ? "Práctica fija" : "Práctica adaptativa"} (${state.adaptiveStep + 1}/${SESSION_ADAPTIVE_STEPS})`;
+  document.getElementById("progressLabel").textContent = isCtrl
+    ? "Etapa 2 · Secuencia Fija BAU (Grupo Control · Corpus Lector PE)"
+    : "Etapa 2 · Secuenciación Adaptativa PPO (Corpus Lector PE)";
   document.getElementById("progressCount").textContent = `Lectura ${state.adaptiveStep + 1} de ${SESSION_ADAPTIVE_STEPS}`;
   document.getElementById("progressFill").style.width = `${((state.adaptiveStep) / SESSION_ADAPTIVE_STEPS) * 100}%`;
 
@@ -1413,6 +1503,7 @@ function renderAdaptiveStep() {
   }
 
   renderOptions(chosen.item.q, chosen.item.opts, chosen.item.ans);
+  state.itemShownAt = Date.now();
   updateTelemetry();
 }
 
@@ -1461,17 +1552,27 @@ function submitAnswer(isCorrect, chosenIdx, correctIdx) {
     state.streakErrors = isCorrect ? Math.max(0, state.streakErrors - 1) : state.streakErrors + 1;
   }
 
+  const responseTimeSec = Number(((Date.now() - (state.itemShownAt || Date.now())) / 1000).toFixed(2));
+  const absGapLog = meta.abs_gap !== undefined ? Number(meta.abs_gap.toFixed(4)) : Number(Math.abs(thetaBefore[item.skill] - meta.b_adj).toFixed(4));
+  const zpdHitLog = meta.zpd_hit !== undefined ? Number(meta.zpd_hit.toFixed(2)) : (absGapLog < POLICY_S12.zpd_half_width ? 1 : 0);
+  const logitLog = meta.logit !== undefined ? Number(meta.logit.toFixed(4)) : 0;
+
   state.logs.push({
     step: state.logs.length + 1,
     phase: meta.phase,
     studentCode: state.studentCode,
     section: state.section,
+    groupType: state.section.includes("CTRL") ? "CONTROL_BAU" : "EXPERIMENTAL_STIA",
     textId: meta.textId,
     level: meta.level,
     skill: SKILL_NAMES[item.skill],
     b_adj: Number(meta.b_adj.toFixed(3)),
+    abs_gap: absGapLog,
+    zpd_hit: zpdHitLog,
+    logit: logitLog,
     correct: isCorrect ? 1 : 0,
     shield: meta.shield ? 1 : 0,
+    response_time_s: responseTimeSec,
     theta_before: thetaBefore.map(x => Number(x.toFixed(4))),
     theta_after: state.theta.map(x => Number(x.toFixed(4))),
     timestamp: new Date().toISOString()
@@ -1540,22 +1641,60 @@ function nextStep() {
 
 function renderSummary() {
   state.phase = "summary";
+  state.sessionEndedAt = Date.now();
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+  state.totalTimeSec = Number(((state.sessionEndedAt - (state.sessionStartedAt || state.sessionEndedAt)) / 1000).toFixed(2));
+  state.avgTimeSec = Number((state.logs.reduce((s, r) => s + (r.response_time_s || 0), 0) / Math.max(state.logs.length, 1)).toFixed(2));
+
   document.getElementById("viewActivity").classList.add("hidden");
   document.getElementById("viewSummary").classList.remove("hidden");
   document.getElementById("stagePill").textContent = "Sesión finalizada";
+  document.getElementById("timerPill").textContent = `⏱ ${formatDuration(state.totalTimeSec)}`;
   document.getElementById("summaryStudentTag").textContent = `${state.studentCode} · ${state.section}`;
 
   const preMean = (state.thetaPre[0] + state.thetaPre[1] + state.thetaPre[2]) / 3.0;
   const postMean = (state.theta[0] + state.theta[1] + state.theta[2]) / 3.0;
   const hake = (postMean - preMean) / Math.max(1.0 - preMean, 0.05);
+  const preLogs = state.logs.filter(l => l.phase === "pretest");
   const adaptLogs = state.logs.filter(l => l.phase === "adaptive");
+  const accPre = preLogs.reduce((s, r) => s + r.correct, 0) / Math.max(preLogs.length, 1);
   const accAdapt = adaptLogs.reduce((s, r) => s + r.correct, 0) / Math.max(adaptLogs.length, 1);
+  const zpdHitsAdapt = adaptLogs.reduce((s, r) => s + (r.zpd_hit >= 0.5 ? 1 : 0), 0);
+
+  const sessionRecord = {
+    studentCode: state.studentCode,
+    section: state.section,
+    groupType: state.section.includes("CTRL") ? "CONTROL_BAU" : "EXPERIMENTAL_STIA",
+    startedAt: new Date(state.sessionStartedAt || Date.now()).toISOString(),
+    endedAt: new Date(state.sessionEndedAt).toISOString(),
+    totalTimeSec: state.totalTimeSec,
+    avgTimeSec: state.avgTimeSec,
+    pretestAcc: Number(accPre.toFixed(4)),
+    adaptiveAcc: Number(accAdapt.toFixed(4)),
+    thetaPre: state.thetaPre.map(x => Number(x.toFixed(4))),
+    thetaPost: state.theta.map(x => Number(x.toFixed(4))),
+    preMean: Number(preMean.toFixed(4)),
+    postMean: Number(postMean.toFixed(4)),
+    hakeGain: Number(hake.toFixed(4)),
+    zpdHitsAdapt,
+    shieldActivations: state.shieldActivations,
+    logs: state.logs
+  };
+  const savedCount = savePilotSession(sessionRecord);
+  const savedBanner = document.getElementById("summaryPilotSaved");
+  if (savedBanner) {
+    savedBanner.textContent = `✓ Sesión de ${state.studentCode} guardada automáticamente en el navegador (${savedCount} alumno(s) acumulado(s)). Descarga el archivo CSV/JSON como respaldo adicional.`;
+  }
 
   document.getElementById("summaryStats").innerHTML = `
     <div class="stat-card"><div class="big">${(preMean * 100).toFixed(1)}%</div><div class="lbl">Perfil inicial (Pretest)</div></div>
     <div class="stat-card"><div class="big">${(postMean * 100).toFixed(1)}%</div><div class="lbl">Perfil final estimado</div></div>
     <div class="stat-card"><div class="big" style="color: ${hake >= 0 ? 'var(--teal)' : 'var(--amber)'};">${hake >= 0 ? "+" : ""}${hake.toFixed(3)}</div><div class="lbl">Ganancia Hake estimada</div></div>
-    <div class="stat-card"><div class="big">${(accAdapt * 100).toFixed(0)}%</div><div class="lbl">Acierto en sesión adaptativa</div></div>
+    <div class="stat-card"><div class="big">${(accAdapt * 100).toFixed(0)}%</div><div class="lbl">Acierto en práctica</div></div>
+    <div class="stat-card"><div class="big">${formatDuration(state.totalTimeSec)}</div><div class="lbl">Tiempo total (${state.avgTimeSec.toFixed(1)} s/ítem)</div></div>
   `;
 
   document.getElementById("summarySkills").innerHTML = [0, 1, 2].map(k => {
@@ -1574,17 +1713,18 @@ function renderSummary() {
   const tbl = document.getElementById("summaryLogTable");
   tbl.innerHTML = `
     <thead>
-      <tr><th>#</th><th>Etapa</th><th>Competencia</th><th>Nivel</th><th>b_adj</th><th>Acierto</th><th>&theta;&#770; medio tras paso</th></tr>
+      <tr><th>#</th><th>Etapa</th><th>Competencia</th><th>Nivel</th><th>b_adj</th><th>Tiempo</th><th>Acierto</th><th>&theta;&#770; medio</th></tr>
     </thead>
     <tbody>
       ${state.logs.map(l => {
         const m = ((l.theta_after[0] + l.theta_after[1] + l.theta_after[2]) / 3).toFixed(3);
         return `<tr>
           <td>${l.step}</td>
-          <td>${l.phase === "pretest" ? "Pretest" : "Adaptativa"}</td>
+          <td>${l.phase === "pretest" ? "Pretest" : "Práctica"}</td>
           <td>${l.skill.replace("Comprensión ", "")}</td>
           <td>N${l.level}</td>
           <td>${l.b_adj.toFixed(2)}</td>
+          <td>${(l.response_time_s || 0).toFixed(1)} s</td>
           <td style="color:${l.correct ? 'var(--teal)' : 'var(--danger)'}; font-weight:700;">${l.correct ? "Correcto" : "Error"}</td>
           <td>${m}</td>
         </tr>`;
@@ -1603,11 +1743,46 @@ function downloadFile(content, filename, mime) {
 }
 
 function exportCSV() {
-  const header = "step,phase,studentCode,section,textId,level,skill,b_adj,correct,shield,th1_after,th2_after,th3_after,timestamp\n";
+  const header = "step,phase,studentCode,section,groupType,textId,level,skill,b_adj,abs_gap,zpd_hit,logit,correct,shield,response_time_s,total_time_s,th1_after,th2_after,th3_after,timestamp\n";
   const rows = state.logs.map(l =>
-    [l.step, l.phase, l.studentCode, l.section, l.textId, l.level, `"${l.skill}"`, l.b_adj, l.correct, l.shield, l.theta_after[0], l.theta_after[1], l.theta_after[2], l.timestamp].join(",")
+    [l.step, l.phase, l.studentCode, l.section, l.groupType, l.textId, l.level, `"${l.skill}"`, l.b_adj, l.abs_gap, l.zpd_hit, l.logit, l.correct, l.shield, l.response_time_s, state.totalTimeSec, l.theta_after[0], l.theta_after[1], l.theta_after[2], l.timestamp].join(",")
   ).join("\n");
   downloadFile(header + rows, `bitacora_${state.studentCode}.csv`, "text/csv;charset=utf-8;");
+}
+
+function exportAllPilotCSV() {
+  const arr = getSavedPilotSessions();
+  if (!arr.length) {
+    alert("Aún no hay sesiones guardadas en este navegador.");
+    return;
+  }
+  const sumHeader = "studentCode,section,groupType,startedAt,endedAt,total_time_s,avg_time_s,pretest_acc,adaptive_acc,th1_pre,th2_pre,th3_pre,th1_post,th2_post,th3_post,pre_mean,post_mean,hake_gain,zpd_hits_adapt,shield_activations\n";
+  const sumRows = arr.map(s => [
+    s.studentCode, s.section, s.groupType, s.startedAt, s.endedAt, s.totalTimeSec, s.avgTimeSec,
+    s.pretestAcc, s.adaptiveAcc, s.thetaPre[0], s.thetaPre[1], s.thetaPre[2],
+    s.thetaPost[0], s.thetaPost[1], s.thetaPost[2], s.preMean, s.postMean, s.hakeGain,
+    s.zpdHitsAdapt, s.shieldActivations
+  ].join(",")).join("\n");
+  downloadFile(sumHeader + sumRows, `piloto_resumen_${arr.length}_alumnos.csv`, "text/csv;charset=utf-8;");
+
+  const detHeader = "studentCode,section,groupType,step,phase,textId,level,skill,b_adj,abs_gap,zpd_hit,logit,correct,shield,response_time_s,th1_after,th2_after,th3_after,timestamp\n";
+  const detRows = arr.flatMap(s => (s.logs || []).map(l => [
+    s.studentCode, s.section, s.groupType, l.step, l.phase, l.textId, l.level, `"${l.skill}"`,
+    l.b_adj, l.abs_gap, l.zpd_hit, l.logit, l.correct, l.shield, l.response_time_s,
+    l.theta_after[0], l.theta_after[1], l.theta_after[2], l.timestamp
+  ].join(","))).join("\n");
+  setTimeout(() => {
+    downloadFile(detHeader + detRows, `piloto_detalle_${arr.length}_alumnos.csv`, "text/csv;charset=utf-8;");
+  }, 350);
+}
+
+function exportAllPilotJSON() {
+  const arr = getSavedPilotSessions();
+  if (!arr.length) {
+    alert("Aún no hay sesiones guardadas en este navegador.");
+    return;
+  }
+  downloadFile(JSON.stringify({ policy: POLICY_S12, n_sessions: arr.length, sessions: arr }, null, 2), `piloto_consolidado_${arr.length}_alumnos.json`, "application/json");
 }
 
 function toggleTheme() {
@@ -1617,8 +1792,27 @@ function toggleTheme() {
 }
 
 function exportJSON() {
-  downloadFile(JSON.stringify({ policy: POLICY_S12, studentCode: state.studentCode, section: state.section, thetaPre: state.thetaPre, thetaPost: state.theta, logs: state.logs }, null, 2), `sesion_${state.studentCode}.json`, "application/json");
+  const preMean = (state.thetaPre[0] + state.thetaPre[1] + state.thetaPre[2]) / 3.0;
+  const postMean = (state.theta[0] + state.theta[1] + state.theta[2]) / 3.0;
+  const hake = (postMean - preMean) / Math.max(1.0 - preMean, 0.05);
+  downloadFile(JSON.stringify({
+    policy: POLICY_S12,
+    studentCode: state.studentCode,
+    section: state.section,
+    groupType: state.section.includes("CTRL") ? "CONTROL_BAU" : "EXPERIMENTAL_STIA",
+    startedAt: new Date(state.sessionStartedAt || Date.now()).toISOString(),
+    endedAt: new Date(state.sessionEndedAt || Date.now()).toISOString(),
+    totalTimeSec: state.totalTimeSec,
+    avgTimeSec: state.avgTimeSec,
+    thetaPre: state.thetaPre,
+    thetaPost: state.theta,
+    hakeGain: Number(hake.toFixed(4)),
+    shieldActivations: state.shieldActivations,
+    logs: state.logs
+  }, null, 2), `sesion_${state.studentCode}.json`, "application/json");
 }
+
+refreshWelcomePilotBox();
 </script>
 </body>
 </html>
