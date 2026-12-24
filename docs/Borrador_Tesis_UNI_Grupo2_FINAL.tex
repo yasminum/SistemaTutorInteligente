@@ -17,6 +17,10 @@
 \usepackage{caption}
 \usepackage{fancyhdr}
 \usepackage{setspace}
+\usepackage{tocloft}
+\setlength{\cftchapnumwidth}{2.5em}
+\setlength{\cftsecnumwidth}{2.6em}
+\setlength{\cftsubsecnumwidth}{3.4em}
 \PassOptionsToPackage{hyphens}{url}
 \usepackage[plainpages=false,pdfpagelabels]{hyperref}
 
@@ -115,7 +119,7 @@ Campo & Información oficial \\
 Programa de posgrado & Maestría en Ciencias con Mención en Inteligencia Artificial \\
 Mención & Inteligencia Artificial \\
 Tesistas & Flores Rivera, Amit Roy; Urrego Montoya, Yasmin (Grupo 2) \\
-Asesora & Mg.\ Ing.\ María Fernanda Tejada Begazo \\
+Asesora propuesta & Mg.\ Ing.\ María Fernanda Tejada Begazo (en trámite de designación oficial) \\
 Docente revisor & Dr.\ Glen Dario Rodríguez Rafael \\
 Línea de investigación & Inteligencia Artificial Aplicada a la Educación y Aprendizaje por Refuerzo \\
 Repositorio reproducible & \url{https://github.com/yasminum/SistemaTutorInteligente} (versión \texttt{v1.5-piloto}, base \texttt{65be674}) \\
@@ -424,7 +428,7 @@ Como se desprende de la Tabla~\ref{tab:res_obj}, los cuatro objetivos de validac
 \end{tabularx}
 \end{table}
 
-La lectura comparada de la Tabla~\ref{tab:confirmatoria} revela tres saltos estructurales claros. En primer lugar, depurar las ocho variables sin señal del estado crudo (\texttt{FS0}) y conservar solo dos rasgos relacionales ZPD (\texttt{D2\_base}) revierte el signo de la ganancia de $-0.0062$ a $+0.0162$ ($p=0.00003$). En segundo lugar, regularizar la matriz de acciones con penalización $L_2$ y añadir la mitigación post-proceso triplica el desempeño con oráculo ($+0.0545$, equivalente al $132.5\,$\% del oráculo miope). En tercer lugar, y como aporte decisivo para el aula real, la versión desplegable \texttt{STIA\_SinOraculo} prescinde por completo de leer $\theta^*$, logra $+0.0413 \pm 0.0174$ ($100.4\,$\% del oráculo, $p=0.00010$) y conserva su ventaja en el entorno externo BKT ($+0.1409$ frente a $+0.0528$ de BAU, $2.67\times$). La Figura~\ref{fig:consolidacion} ilustra gráficamente esta escalera evolutiva junto con el contraste frente al currículo fijo en ocho perfiles pedagógicos extremos.
+La lectura comparada de la Tabla~\ref{tab:confirmatoria} revela tres saltos estructurales claros. En primer lugar, depurar las ocho variables sin señal del estado crudo (\texttt{FS0}) y conservar solo dos rasgos relacionales ZPD (\texttt{D2\_base}) revierte el signo de la ganancia de $-0.0062$ a $+0.0162$ ($p=0.00003$). En segundo lugar, conviene distinguir con precisión los dos valores asociados al oráculo: $+0.0411$ corresponde al \emph{oráculo ZPD miope} (una heurística determinista que conoce $\theta^*$ y selecciona en cada paso el ítem más cercano sin planificar el horizonte ni el costo de transición), mientras que $+0.0545 \pm 0.0185$ ($132.5\,$\% de dicho oráculo) corresponde a la política entrenada \texttt{STIA\_ConOraculo}, que supera al criterio miope al equilibrar ganancia marginal $(1-\theta_k)$, verosimilitud $P_{\text{3PL}}$ y penalizaciones de transición en $T=50$ pasos. En tercer lugar, y como aporte decisivo para el aula real, la versión desplegable \texttt{STIA\_SinOraculo} prescinde por completo de leer $\theta^*$ (verificado por los cinco controles anti-fuga \texttt{L1--L5}, \texttt{7/7 PASS}), logra $+0.0413 \pm 0.0174$ ($100.4\,$\% del oráculo miope, $p=0.00010$) y conserva su ventaja en transferencia sin reentrenamiento (\emph{zero-shot}) hacia el entorno externo BKT ($p_{L0}=0.35$, $p_T=0.12$, $p_G=0.25$, $p_S=0.10$ sobre los mismos 300 ítems, sin umbral ZPD continuo), obteniendo $+0.1409$ frente a $+0.0528$ de BAU ($2.67\times$). La Figura~\ref{fig:consolidacion} ilustra gráficamente esta escalera evolutiva junto con el contraste frente al currículo fijo en ocho perfiles pedagógicos extremos.
 
 \begin{figure}[H]
 \centering
@@ -517,7 +521,7 @@ Sensibilidad a fatiga ($\alpha_f$) & Carga cognitiva (Sweller, 1988) & $-0.010$ 
 \end{tabularx}
 \end{table}
 
-Los coeficientes estandarizados de la Tabla~\ref{tab:drivers} explican el $78.8\,$\% de la varianza de la ganancia de aprendizaje y revelan tres implicancias directas para el diseño escolar: (1) la tasa de olvido individual $\delta$ es el determinante principal de pérdida ($\beta=-0.523$, $\Delta R^2=0.271$), lo cual justifica programar sesiones espaciadas por un máximo de tres días; (2) la baja competencia crítica inicial $\theta_{0,3}$ concentra el mayor volumen de respuestas erróneas ($\beta_{\mathrm{err}}=-0.316$, $\Delta R^2=0.099$); y (3) la sensibilidad a la fatiga $\alpha_f$ presenta un impacto nulo sobre la ganancia final ($\Delta R^2_{\mathrm{LG}}=0.000$), validando la eficacia protectora del escudo CMDP. La Figura~\ref{fig:drivers} resume visualmente esta descomposición global sobre los $N=675$ alumnos junto con la recuperación promedio de un perfil asimétrico rezagado en lectura crítica.
+Los coeficientes estandarizados de la Tabla~\ref{tab:drivers} explican el $78.8\,$\% de la varianza de la ganancia de aprendizaje ($R^2_{\mathrm{LG}} = 0.788$) y revelan tres implicancias directas para el diseño escolar: (1) la tasa de olvido individual $\delta$ es el determinante principal de pérdida ($\beta=-0.523$, $\Delta R^2=0.271$), lo cual justifica programar sesiones espaciadas por un máximo de tres días; (2) la baja competencia crítica inicial $\theta_{0,3}$ concentra el mayor volumen de respuestas erróneas ($\beta_{\mathrm{err}}=-0.316$, $\Delta R^2=0.099$); y (3) la sensibilidad a la fatiga $\alpha_f$ presenta un impacto nulo sobre la ganancia final ($\Delta R^2_{\mathrm{LG}}=0.000$), validando la restricción dura del escudo CMDP ($c(s,a)=\mathbf{1}[\text{racha errores}\ge 4] \implies \text{nivel } 0$). Con rigor analítico, se advierte que el coeficiente de determinación sobre la tasa de error cruda es moderado ($R^2_{\mathrm{err}} = 0.179$): ello refleja la varianza aleatoria irreducible de las respuestas binarias Bernoulli $Y_{t,j} \in \{0,1\}$ bajo probabilidad de azar $c=0.25$, por lo que los rasgos basales predicen mejor la trayectoria acumulada de aprendizaje que los aciertos individuales paso a paso. La Figura~\ref{fig:drivers} resume visualmente esta descomposición global sobre los $N=675$ alumnos junto con la recuperación promedio de un perfil asimétrico rezagado en lectura crítica.
 
 \begin{figure}[H]
 \centering
@@ -554,7 +558,7 @@ Ráfaga escolar: 100 alumnos (3 aulas) & $4.532$ & $5.201$ & $5.374$ & $21\,538$
 \end{tabularx}
 \end{table}
 
-Tal como documenta la Tabla~\ref{tab:latencia}, el motor congelado requiere únicamente 542 parámetros y $36.54\,$KB de memoria RAM pico, respondiendo en $p_{95} = 0.142\,$ms por estudiante ($1\,056$ veces por debajo del umbral de experiencia de usuario de $150\,$ms). Incluso en el escenario extremo de 675 estudiantes solicitando la siguiente lectura en el mismo instante, la ejecución en un solo hilo de CPU culmina en $33.19\,$ms ($4.5\times$ bajo el SLO) y desciende a $0.379\,$ms bajo vectorización por lotes, con $0.0\,$\% de errores. La Figura~\ref{fig:latencia} visualiza el desglose por etapa y la curva de escalabilidad operativa.
+Tal como documenta la Tabla~\ref{tab:latencia}, el motor congelado ocupa 542 parámetros totales ($W_{90\times 6}$ más $w_a \in \mathbb{R}^2$) y $36.54\,$KB de memoria RAM pico por proceso de inferencia, respondiendo en $p_{95} = 0.142\,$ms por estudiante ($p_{50}=0.077\,$ms), es decir, $1\,056$ veces por debajo del umbral de respuesta percibida como instantánea en interacción persona--computador ($\mathrm{SLO} < 150\,$ms; Nielsen, 1993). En el escenario extremo de 675 estudiantes solicitando la siguiente lectura en el mismo instante, la ejecución en un solo hilo de CPU culmina en $33.19\,$ms ($4.5\times$ bajo el SLO) ---menor que $675 \times 0.142 = 95.85\,$ms porque el percentil 95 individual incluye sobrecarga aislada de invocación, mientras la ráfaga sostenida opera a costo amortizado de $0.049\,$ms por alumno--- y desciende a $0.379\,$ms bajo vectorización por micro-lotes ($b=32$), con $0.0\,$\% de errores. La Figura~\ref{fig:latencia} visualiza el desglose por etapa y la curva de escalabilidad operativa.
 
 \begin{figure}[H]
 \centering
@@ -564,7 +568,7 @@ Tal como documenta la Tabla~\ref{tab:latencia}, el motor congelado requiere úni
 \end{figure}
 
 \subsection{Puente estadístico hacia la Fase B y cálculo de potencia ANCOVA}
-Para dimensionar el cuasiexperimento escolar con rigor y evitar estudios subpotenciados, se trasladó la distribución individual de ganancias de los $N=675$ alumnos virtuales ---donde el $98.5\,$\% ($665/675$) superó al currículo fijo con $d_{\mathrm{ANCOVA}}=0.61$--- a una simulación Monte Carlo ANCOVA de 800 réplicas incorporando la correlación intraclase escolar ($\mathrm{ICC}=0.03$, $\mathrm{DEFF}=1.87$). La Tabla~\ref{tab:potencia} detalla la potencia estimada para cada tamaño muestral candidato.
+Para dimensionar el cuasiexperimento escolar con rigor y evitar estudios subpotenciados, se trasladó la distribución individual de ganancias de los $N=675$ alumnos virtuales a una simulación Monte Carlo ANCOVA de 800 réplicas ($\alpha=0.05$, potencia objetivo $0.80$) incorporando el factor de diseño por conglomerado escolar $\mathrm{DEFF} = 1 + (m - 1)\,\mathrm{ICC} = 1 + 29(0.03) = 1.87$ para aulas de $m = 30$ escolares. Conviene precisar la diferencia estadística entre los dos indicadores reportados en esta cohorte: el $98.5\,$\% ($665/675$) representa la \emph{tasa de superioridad pareada intra-estudiante} ($\Delta_i = \mathrm{LG}_{i,\text{STIA}} - \mathrm{LG}_{i,\text{BAU}} > 0$, donde la varianza de olvido $\delta_i$ y plasticidad $u_i$ del mismo alumno se cancela), mientras que $d_{\mathrm{ANCOVA}}=0.61$ cuantifica el \emph{tamaño del efecto entre aulas independientes} (donde la varianza inter-estudiante $\mathrm{SD}\approx 0.157$ permanece activa y exige muestras mayores). La Tabla~\ref{tab:potencia} detalla la potencia estimada para cada tamaño muestral candidato.
 
 \begin{table}[H]
 \centering
@@ -597,8 +601,8 @@ La Tabla~\ref{tab:potencia} fundamenta con claridad por qué un diseño escolar 
 \label{fig:puente}
 \end{figure}
 
-\subsection{Evidencia empírica del estudio piloto con estudiantes reales ($n = 8$; 120 interacciones)}
-Con el objeto de someter el prototipo web (\url{https://tutor-lector-pe.vercel.app}) a una verificación real previa a la intervención masiva, se aplicó un estudio piloto exploratorio con ocho adolescentes que completaron desde sus propios teléfonos móviles los 15 ítems secuenciales (9 diagnósticos + 6 lecturas adaptativas de literatura peruana $= 120$ respuestas auditadas). La Tabla~\ref{tab:piloto_n8} consolida el desempeño individual y los percentiles agregados, incorporando un análisis de sensibilidad transparente que distingue las sesiones de lectura reflexiva ($n=5$, mediana $\ge 10\,$s/ítem) de las sesiones con respuesta rápida impulsiva (\emph{rapid-guessing}, $<10\,$s/ítem).
+\subsection{Evidencia empírica del estudio piloto exploratorio con estudiantes reales ($n = 8$; 120 interacciones)}
+Con el objeto de someter el prototipo web (\url{https://tutor-lector-pe.vercel.app}) a una verificación exploratoria de usabilidad y telemetría previa al despliegue institucional de la Fase B, ocho adolescentes participaron de manera voluntaria bajo asentimiento informado digital y códigos estrictamente anónimos (sin recolección ni exposición de nombres, documentos de identidad ni datos personales en el aplicativo ni en el repositorio público), completando desde sus propios teléfonos móviles los 15 ítems secuenciales (9 diagnósticos + 6 lecturas adaptativas de literatura peruana $= 120$ respuestas auditadas). Se precisa que este piloto no sustituye la validación cuasiexperimental formal de la Fase B ni pretende inferencia causal confirmatoria, sino documentar la operación real del motor sin oráculo. La Tabla~\ref{tab:piloto_n8} consolida el desempeño individual y los percentiles agregados, incorporando un análisis de sensibilidad transparente que distingue las sesiones de lectura reflexiva ($n=5$, mediana $\ge 10\,$s/ítem) de las sesiones con respuesta rápida impulsiva (\emph{rapid-guessing}, $<10\,$s/ítem).
 
 \begin{table}[H]
 \centering
@@ -735,6 +739,8 @@ Kuder, G. F., \& Richardson, M. W. (1937). The theory of the estimation of test 
 Lundberg, S. M., \& Lee, S.-I. (2017). A unified approach to interpreting model predictions. \emph{Advances in Neural Information Processing Systems}, 30. \url{https://doi.org/10.48550/arXiv.1705.07874}
 
 Ministerio de Educación del Perú (MINEDU). (2016). \emph{Currículo Nacional de la Educación Básica}. MINEDU.
+
+Nielsen, J. (1993). \emph{Usability engineering}. Morgan Kaufmann.
 
 OECD. (2023). \emph{PISA 2022 results (Volume I): The state of learning and equity in education}. OECD Publishing. \url{https://doi.org/10.1787/53f23881-en}
 
